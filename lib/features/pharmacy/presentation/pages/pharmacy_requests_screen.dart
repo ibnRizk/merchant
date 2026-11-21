@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../config/locale/locale_cubit.dart';
 import '../../../../config/routes/app_routes.dart';
+import '../../../../core/realtime/realtime_event.dart';
+import '../../../../core/widgets/realtime_listener.dart';
 import '../../../../core/utils/values/app_colors.dart';
 import '../../../../core/utils/values/strings.dart';
 import '../../../../core/widgets/back_title_bar.dart';
@@ -53,44 +55,53 @@ class PharmacyRequestsScreen extends StatelessWidget {
               (state as PharmacyRequestsLoaded).refreshFailure!.message,
               isError: true,
             ),
-        child: SafeArea(
-          child: RefreshIndicator(
-            onRefresh: cubit.refresh,
-            color: context.colors.primary,
-            child: BlocBuilder<PharmacyRequestsCubit, PharmacyRequestsState>(
-              builder: (BuildContext context, PharmacyRequestsState state) =>
-                  ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-                    children: <Widget>[
-                      BackTitleBar(title: Strings.pharmacyRequestsTitle),
-                      const SizedBox(height: 20),
-                      ...switch (state) {
-                        PharmacyRequestsLoading() => <Widget>[
-                          const SectionLoadingView(),
-                        ],
-                        PharmacyRequestsLoadFailure(:final message) => <Widget>[
-                          RetryErrorView(message: message, onRetry: cubit.load),
-                        ],
-                        PharmacyRequestsLoaded(:final requests)
-                            when requests.isEmpty =>
-                          <Widget>[
-                            NoDataFound(text: Strings.noPharmacyRequests),
+        // The customer's answer to a quote arrives as a notification.
+        child: RealtimeListener(
+          when: (RealtimeEvent event) => event.affectsPharmacy,
+          onEvent: () => cubit.refresh(),
+          child: SafeArea(
+            child: RefreshIndicator(
+              onRefresh: cubit.refresh,
+              color: context.colors.primary,
+              child: BlocBuilder<PharmacyRequestsCubit, PharmacyRequestsState>(
+                builder: (BuildContext context, PharmacyRequestsState state) =>
+                    ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                      children: <Widget>[
+                        BackTitleBar(title: Strings.pharmacyRequestsTitle),
+                        const SizedBox(height: 20),
+                        ...switch (state) {
+                          PharmacyRequestsLoading() => <Widget>[
+                            const SectionLoadingView(),
                           ],
-                        PharmacyRequestsLoaded(:final requests) => <Widget>[
-                          for (final PharmacyRequest request in requests)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: PharmacyRequestCard(
-                                key: ValueKey<int>(request.id),
-                                request: request,
-                                onTap: () => _open(context, request),
+                          PharmacyRequestsLoadFailure(:final message) =>
+                            <Widget>[
+                              RetryErrorView(
+                                message: message,
+                                onRetry: cubit.load,
                               ),
-                            ),
-                        ],
-                      },
-                    ],
-                  ),
+                            ],
+                          PharmacyRequestsLoaded(:final requests)
+                              when requests.isEmpty =>
+                            <Widget>[
+                              NoDataFound(text: Strings.noPharmacyRequests),
+                            ],
+                          PharmacyRequestsLoaded(:final requests) => <Widget>[
+                            for (final PharmacyRequest request in requests)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: PharmacyRequestCard(
+                                  key: ValueKey<int>(request.id),
+                                  request: request,
+                                  onTap: () => _open(context, request),
+                                ),
+                              ),
+                          ],
+                        },
+                      ],
+                    ),
+              ),
             ),
           ),
         ),

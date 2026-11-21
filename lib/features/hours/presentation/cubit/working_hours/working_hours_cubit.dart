@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/error/failure_message.dart';
 import '../../../domain/entities/clock_time.dart';
 import '../../../domain/entities/day_schedule.dart';
+import '../../../domain/entities/weekly_hours.dart';
 import '../../../domain/repos/working_hours_repository.dart';
 import 'working_hours_state.dart';
 
@@ -25,7 +26,8 @@ class WorkingHoursCubit extends Cubit<WorkingHoursState> {
     emit(
       result.fold(
         (failure) => WorkingHoursLoadFailure(failure.displayMessage),
-        WorkingHoursEditing.new,
+        (WeeklyHours hours) =>
+            WorkingHoursEditing(hours.days, timezone: hours.timezone),
       ),
     );
   }
@@ -43,15 +45,22 @@ class WorkingHoursCubit extends Cubit<WorkingHoursState> {
     final WorkingHoursState current = state;
     if (current is! WorkingHoursReady || current is WorkingHoursSaving) return;
 
-    emit(WorkingHoursSaving(current.days));
+    emit(WorkingHoursSaving(current.days, timezone: current.timezone));
     final result = await _repository.saveWorkingHours(current.days);
     if (isClosed) return;
 
     emit(
       result.fold(
-        (failure) =>
-            WorkingHoursSaveFailure(current.days, failure.displayMessage),
-        WorkingHoursSaved.new,
+        (failure) => WorkingHoursSaveFailure(
+          current.days,
+          failure.displayMessage,
+          timezone: current.timezone,
+        ),
+        (WeeklyHours saved) => WorkingHoursSaved(
+          saved.days,
+          // A save answer without a timezone doesn't mean it changed.
+          timezone: saved.timezone.isEmpty ? current.timezone : saved.timezone,
+        ),
       ),
     );
   }
@@ -64,7 +73,7 @@ class WorkingHoursCubit extends Cubit<WorkingHoursState> {
     emit(
       WorkingHoursEditing(<DaySchedule>[
         for (final DaySchedule d in current.days) d.day == day ? change(d) : d,
-      ]),
+      ], timezone: current.timezone),
     );
   }
 }

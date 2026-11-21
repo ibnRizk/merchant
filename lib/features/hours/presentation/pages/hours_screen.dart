@@ -11,6 +11,7 @@ import '../../../../core/widgets/title_action_header.dart';
 import '../../domain/entities/clock_time.dart';
 import '../../domain/entities/day_schedule.dart';
 import '../cubit/working_hours/working_hours_cubit.dart';
+import '../utils/timezone_label.dart';
 import '../widgets/day_schedule_card.dart';
 
 /// Working-hours tab body. Rendered inside [MainScaffold]; the bottom nav
@@ -62,6 +63,9 @@ class HoursScreen extends StatelessWidget {
   Widget _buildBody(BuildContext context, WorkingHoursState state) {
     final WorkingHoursCubit cubit = context.read<WorkingHoursCubit>();
     final bool isSaving = state is WorkingHoursSaving;
+    final String timezone = state is WorkingHoursReady
+        ? timezoneLabel(state.timezone)
+        : '';
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
@@ -75,10 +79,12 @@ class HoursScreen extends StatelessWidget {
             onActionTap: state is WorkingHoursReady ? cubit.save : null,
           ),
           const SizedBox(height: 16),
+          // The hours are read in the store's timezone, not the phone's.
           TipBanner(
-            boldPrefix: Strings.localTimeNote.split('-')[0],
-            text:
-                ' - ${Strings.localTimeNote.split('-').length > 1 ? Strings.localTimeNote.split('-')[1].trim() : ''}',
+            boldPrefix: timezone,
+            text: timezone.isEmpty
+                ? Strings.hoursEditHint
+                : ' - ${Strings.hoursEditHint}',
           ),
           const SizedBox(height: 16),
           ...switch (state) {

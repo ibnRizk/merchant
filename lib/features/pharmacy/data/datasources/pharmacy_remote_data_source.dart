@@ -9,8 +9,8 @@ import '../models/pharmacy_models.dart';
 
 /// Talks to `/vendor/pharmacy-requests`. Throws [AppException]s; the
 /// repository turns them into failures. A request that can no longer be
-/// quoted (HTTP 422 `pharmacy_request_not_actionable`) surfaces as a
-/// [ConflictException]: its state changed, like a 409.
+/// quoted or rejected (HTTP 422 `pharmacy_request_not_actionable`) surfaces
+/// as a [ConflictException]: its state changed, like a 409.
 abstract class PharmacyRemoteDataSource {
   Future<List<PharmacyRequest>> getRequests({required int limit});
 
@@ -19,7 +19,18 @@ abstract class PharmacyRemoteDataSource {
   Future<Uint8List> getPrescription(int id);
 
   /// The updated request when the response carries it, else `null`.
-  Future<PharmacyRequest?> sendQuote(int id, PharmacyQuote quote);
+  Future<PharmacyRequest?> sendQuote(
+    int id,
+    PharmacyQuote quote, {
+    required String idempotencyKey,
+  });
+
+  /// The updated request when the response carries it, else `null`.
+  Future<PharmacyRequest?> reject(
+    int id, {
+    required String reason,
+    required String idempotencyKey,
+  });
 }
 
 class PharmacyRemoteDataSourceImpl implements PharmacyRemoteDataSource {
@@ -54,16 +65,40 @@ class PharmacyRemoteDataSourceImpl implements PharmacyRemoteDataSource {
   );
 
   @override
-  Future<PharmacyRequest?> sendQuote(int id, PharmacyQuote quote) async {
+  Future<PharmacyRequest?> sendQuote(
+    int id,
+    PharmacyQuote quote, {
+    required String idempotencyKey,
+  }) =>
+      _command(ApiEndpoints.pharmacyQuote(id), quote.toJson(), idempotencyKey);
+
+  @override
+  Future<PharmacyRequest?> reject(
+    int id, {
+    required String reason,
+    required String idempotencyKey,
+  }) => _command(
+    ApiEndpoints.pharmacyReject(id),
+    pharmacyRejectBody(reason),
+    idempotencyKey,
+  );
+
+  Future<PharmacyRequest?> _command(
+    String path,
+    Map<String, dynamic> body,
+    String idempotencyKey,
+  ) async {
     final dynamic response;
     try {
       response = await _client.post(
-        ApiEndpoints.pharmacyQuote(id),
-        body: quote.toJson(),
+        path,
+        body: body,
+        headers: <String, String>{'Idempotency-Key': idempotencyKey},
       );
     } on ServerException catch (error) {
       if (error.statusCode == StatusCode.unProcessableContent &&
-          error.code == 'pharmacy_request_not_actionable') {
+          error.code?.replaceAll('-', '_') ==
+              'pharmacy_request_not_actionable') {
         throw ConflictException(message: error.message, code: error.code);
       }
       rethrow;

@@ -2,8 +2,10 @@ import 'dart:typed_data';
 
 import 'package:dartz/dartz.dart';
 
+import '../../../../core/api/idempotent_sender.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/error/guard_failure.dart';
+import '../../../../core/utils/idempotency_key.dart';
 import '../../domain/entities/pharmacy_request.dart';
 import '../../domain/repos/pharmacy_repository.dart';
 import '../datasources/pharmacy_remote_data_source.dart';
@@ -14,8 +16,15 @@ class PharmacyRepositoryImpl implements PharmacyRepository {
 
   final PharmacyRemoteDataSource _remote;
 
-  const PharmacyRepositoryImpl({required PharmacyRemoteDataSource remote})
-    : _remote = remote;
+  /// Requests are keyed by `(quote: id, quote)` or
+  /// `(reject: id, reason)`; the resource is the request id.
+  final IdempotentSender _sender;
+
+  PharmacyRepositoryImpl({
+    required PharmacyRemoteDataSource remote,
+    String Function() newKey = generateIdempotencyKey,
+  }) : _remote = remote,
+       _sender = IdempotentSender(newKey: newKey);
 
   @override
   Future<Either<Failure, List<PharmacyRequest>>> getRequests() =>
@@ -35,8 +44,27 @@ class PharmacyRepositoryImpl implements PharmacyRepository {
   Future<Either<Failure, PharmacyRequest>> sendQuote(
     PharmacyRequest request,
     PharmacyQuote quote,
-  ) => guardFailure(
-    () async =>
-        await _remote.sendQuote(request.id, quote) ?? request.quoted(quote),
+  ) => _sender.send(
+    request: (quote: request.id, price: quote),
+    resource: request.id,
+    send: (String key) async =>
+        await _remote.sendQuote(request.id, quote, idempotencyKey: key) ??
+        request.quoted(quote),
   );
+
+  @override
+  Future<Either<Failure, PharmacyRequest>> reject(
+    PharmacyRequest request, {
+    required String reason,
+  }) {
+    // Trimmed once, so the retry key and the body can't disagree.
+    final String text = reason.trim();
+    return _sender.send(
+      request: (reject: request.id, reason: text),
+      resource: request.id,
+      send: (String key) async =>
+          await _remote.reject(request.id, reason: text, idempotencyKey: key) ??
+          request.rejected(),
+    );
+  }
 }

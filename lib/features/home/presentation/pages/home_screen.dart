@@ -28,9 +28,9 @@ import '../widgets/needs_attention_list.dart';
 import '../widgets/stats_grid.dart';
 import '../widgets/store_status_bar.dart';
 
-/// Merchant dashboard, the "الرئيسية" tab of [MainScaffold]. Store name and
-/// open status come from [ProfileCubit]; [DashboardCubit] and
-/// [StoreStatusCubit] are provided by the home route.
+/// Merchant dashboard, the "الرئيسية" tab of [MainScaffold]. The store name
+/// comes from [ProfileCubit]; [DashboardCubit] and [StoreStatusCubit] (the
+/// availability button) are provided by the home route.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -39,18 +39,11 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  @override
-  void initState() {
-    super.initState();
-    // The profile may have loaded before this tab was first built.
-    _seedStoreStatus(context.read<ProfileCubit>().state);
-  }
-
-  void _seedStoreStatus(ProfileState state) {
-    final bool? isOpen = state is ProfileReady
-        ? state.profile.store?.isOpen
-        : null;
-    if (isOpen != null) context.read<StoreStatusCubit>().seed(isOpen: isOpen);
+  /// Also re-reads the availability: in `schedule` mode, whether orders are
+  /// accepted changes with the clock.
+  void _poll() {
+    context.read<DashboardCubit>().poll();
+    context.read<StoreStatusCubit>().load();
   }
 
   Future<void> _openOrders(String routeName) async {
@@ -71,6 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final ProfileCubit profile = context.read<ProfileCubit>();
     if (profile.state is ProfileLoadFailure) profile.loadProfile();
     await Future.wait(<Future<void>>[
+      context.read<StoreStatusCubit>().load(),
       context.read<DashboardCubit>().refresh(),
       context.read<AnalyticsCubit>().refresh(),
     ]);
@@ -84,13 +78,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return MultiBlocListener(
       listeners: [
-        // Only fresh server copies: a failed or no-op save re-emits the old
-        // profile, which could undo a toggle made since.
-        BlocListener<ProfileCubit, ProfileState>(
-          listenWhen: (_, ProfileState current) =>
-              current is ProfileLoaded || current is ProfileSaved,
-          listener: (_, ProfileState state) => _seedStoreStatus(state),
-        ),
         BlocListener<StoreStatusCubit, StoreStatusState>(
           listenWhen: (StoreStatusState previous, StoreStatusState current) =>
               current.failure != null &&
@@ -116,7 +103,7 @@ class _HomeScreenState extends State<HomeScreen> {
         when: (RealtimeEvent event) => event.affectsOrders,
         onEvent: context.read<DashboardCubit>().poll,
         child: RefreshPoller(
-          onRefresh: context.read<DashboardCubit>().poll,
+          onRefresh: _poll,
           child: SafeArea(
             bottom: false,
             child: RefreshIndicator(
@@ -150,9 +137,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   BlocBuilder<StoreStatusCubit, StoreStatusState>(
                     builder: (BuildContext context, StoreStatusState state) =>
                         StoreStatusBar(
-                          isOpen: state.isOpen,
+                          availability: state.availability,
                           isUpdating: state.isUpdating,
-                          onChanged: context.read<StoreStatusCubit>().setOpen,
+                          loadFailed: state.loadFailed,
+                          onModeChanged: context
+                              .read<StoreStatusCubit>()
+                              .setMode,
+                          onRetry: context.read<StoreStatusCubit>().load,
                         ),
                   ),
                   const SizedBox(height: 20),

@@ -538,8 +538,15 @@ abstract class Strings {
   static const String _workingHours = 'working_hours';
   static String get workingHours => _workingHours.tr;
 
-  static const String _localTimeNote = 'local_time_note';
-  static String get localTimeNote => _localTimeNote.tr;
+  static const String _riyadhTime = 'riyadh_time';
+  static String get riyadhTime => _riyadhTime.tr;
+
+  /// Contains `{timezone}`.
+  static const String _timezoneNamed = 'timezone_named';
+  static String get timezoneNamed => _timezoneNamed.tr;
+
+  static const String _hoursEditHint = 'hours_edit_hint';
+  static String get hoursEditHint => _hoursEditHint.tr;
 
   static const String _saveWorkingHours = 'save_working_hours';
   static String get saveWorkingHours => _saveWorkingHours.tr;
@@ -1148,4 +1155,111 @@ abstract class Strings {
 
   static const String _notificationKindGeneral = 'notification_kind_general';
   static String get notificationKindGeneral => _notificationKindGeneral.tr;
+
+  static const String _notificationKindPharmacy = 'notification_kind_pharmacy';
+  static String get notificationKindPharmacy => _notificationKindPharmacy.tr;
+
+  static const String _notificationViewPharmacyRequest =
+      'notification_view_pharmacy_request';
+  static String get notificationViewPharmacyRequest =>
+      _notificationViewPharmacyRequest.tr;
+
+  // --- Store availability button ---
+  static const String _availabilityLoadFailed = 'availability_load_failed';
+  static String get availabilityLoadFailed => _availabilityLoadFailed.tr;
+
+  static const String _availabilityModeOpen = 'availability_mode_open';
+  static String get availabilityModeOpen => _availabilityModeOpen.tr;
+
+  static const String _availabilityModeSchedule = 'availability_mode_schedule';
+  static String get availabilityModeSchedule => _availabilityModeSchedule.tr;
+
+  static const String _availabilityModeClosed = 'availability_mode_closed';
+  static String get availabilityModeClosed => _availabilityModeClosed.tr;
+
+  static const String _availabilityOpenHint = 'availability_open_hint';
+  static String get availabilityOpenHint => _availabilityOpenHint.tr;
+
+  static const String _availabilityClosedHint = 'availability_closed_hint';
+  static String get availabilityClosedHint => _availabilityClosedHint.tr;
+
+  static const String _availabilityScheduleOpenHint =
+      'availability_schedule_open_hint';
+  static String get availabilityScheduleOpenHint =>
+      _availabilityScheduleOpenHint.tr;
+
+  static const String _availabilityScheduleClosedHint =
+      'availability_schedule_closed_hint';
+  static String get availabilityScheduleClosedHint =>
+      _availabilityScheduleClosedHint.tr;
+
+  static const String _availabilityNoHoursHint = 'availability_no_hours_hint';
+  static String get availabilityNoHoursHint => _availabilityNoHoursHint.tr;
+
+  // --- Pharmacy reject & totals ---
+  static const String _rejectPharmacyRequestTitle =
+      'reject_pharmacy_request_title';
+  static String get rejectPharmacyRequestTitle =>
+      _rejectPharmacyRequestTitle.tr;
+
+  static const String _rejectPharmacyRequest = 'reject_pharmacy_request';
+  static String get rejectPharmacyRequest => _rejectPharmacyRequest.tr;
+
+  static const String _pharmacyRejectMedicineUnavailable =
+      'pharmacy_reject_medicine_unavailable';
+  static String get pharmacyRejectMedicineUnavailable =>
+      _pharmacyRejectMedicineUnavailable.tr;
+
+  static const String _pharmacyRejectPrescriptionUnclear =
+      'pharmacy_reject_prescription_unclear';
+  static String get pharmacyRejectPrescriptionUnclear =>
+      _pharmacyRejectPrescriptionUnclear.tr;
+
+  static const String _pharmacyRejectPrescriptionRequired =
+      'pharmacy_reject_prescription_required';
+  static String get pharmacyRejectPrescriptionRequired =>
+      _pharmacyRejectPrescriptionRequired.tr;
+
+  static const String _pharmacyRequestRejected = 'pharmacy_request_rejected';
+  static String get pharmacyRequestRejected => _pharmacyRequestRejected.tr;
+
+  static const String _medicinesAmount = 'medicines_amount';
+  static String get medicinesAmount => _medicinesAmount.tr;
+
+  static const String _customerTotal = 'customer_total';
+  static String get customerTotal => _customerTotal.tr;
+
+  static const String _viewConvertedOrder = 'view_converted_order';
+  static String get viewConvertedOrder => _viewConvertedOrder.tr;
+
+  // --- Cancelled orders ---
+  /// Fallback when a refused accept carries no server message.
+  static const String _orderNoLongerAcceptable = 'order_no_longer_acceptable';
+  static String get orderNoLongerAcceptable => _orderNoLongerAcceptable.tr;
+
+  static const String _pharmacyRejectOtherHint = 'pharmacy_reject_other_hint';
+  static String get pharmacyRejectOtherHint => _pharmacyRejectOtherHint.tr;
+
+  static const String _cancelledByLabel = 'cancelled_by_label';
+  static String get cancelledByLabel => _cancelledByLabel.tr;
+
+  static const String _cancellationReasonLabel = 'cancellation_reason_label';
+  static String get cancellationReasonLabel => _cancellationReasonLabel.tr;
+
+  static const String _cancelledByCustomer = 'cancelled_by_customer';
+  static String get cancelledByCustomer => _cancelledByCustomer.tr;
+
+  static const String _cancelledByAdmin = 'cancelled_by_admin';
+  static String get cancelledByAdmin => _cancelledByAdmin.tr;
+
+  static const String _cancelledByStore = 'cancelled_by_store';
+  static String get cancelledByStore => _cancelledByStore.tr;
+
+  static const String _cancelledByDriver = 'cancelled_by_driver';
+  static String get cancelledByDriver => _cancelledByDriver.tr;
+
+  static const String _cancelReasonDeliveryFailed =
+      'cancel_reason_delivery_failed';
+  static String get cancelReasonDeliveryFailed =>
+      _cancelReasonDeliveryFailed.tr;
 }

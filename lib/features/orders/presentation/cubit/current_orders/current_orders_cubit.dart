@@ -150,10 +150,7 @@ class CurrentOrdersCubit extends Cubit<CurrentOrdersState> {
       Unit _,
     ) {
       emit(
-        latest.copyWith(
-          busyIds: busyIds,
-          notice: OrderDispatchRetriedNotice(),
-        ),
+        latest.copyWith(busyIds: busyIds, notice: OrderDispatchRetriedNotice()),
       );
       refresh();
     });
@@ -161,6 +158,7 @@ class CurrentOrdersCubit extends Cubit<CurrentOrdersState> {
 
   Future<void> _send(MerchantOrder order, OrderCommand command) => _act(
     order,
+    action: command.action,
     () => _repository.sendCommand(command),
     (CurrentOrdersLoaded latest, Set<int> busyIds, OrderStatusChange change) =>
         emit(
@@ -180,13 +178,14 @@ class CurrentOrdersCubit extends Cubit<CurrentOrdersState> {
 
   /// Runs one order action with the order marked busy. A stale order
   /// (409/422/404) is announced and reloaded; other failures show their
-  /// message.
+  /// message. [action] picks the stale notice; `null` for retry-dispatch.
   Future<void> _act<T>(
     MerchantOrder order,
     Future<Either<Failure, T>> Function() request,
     void Function(CurrentOrdersLoaded latest, Set<int> busyIds, T value)
-    onSuccess,
-  ) async {
+    onSuccess, {
+    OrderAction? action,
+  }) async {
     final CurrentOrdersState current = state;
     if (current is! CurrentOrdersLoaded || current.busyIds.contains(order.id)) {
       return;
@@ -202,7 +201,14 @@ class CurrentOrdersCubit extends Cubit<CurrentOrdersState> {
     final Set<int> busyIds = <int>{...latest.busyIds}..remove(order.id);
     result.fold((Failure failure) {
       if (failure.meansStaleOrder) {
-        emit(latest.copyWith(busyIds: busyIds, notice: OrderConflictNotice()));
+        emit(
+          latest.copyWith(
+            busyIds: busyIds,
+            notice: action == null
+                ? OrderConflictNotice()
+                : staleOrderNotice(failure, action),
+          ),
+        );
         refresh();
       } else {
         emit(

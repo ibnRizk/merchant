@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/error/failure_message.dart';
@@ -10,8 +11,8 @@ import 'pharmacy_request_state.dart';
 
 export 'pharmacy_request_state.dart';
 
-/// One request: its details, prescription image, and the price quote
-/// (`POST /vendor/pharmacy-requests/{id}/quote`).
+/// One request: its details, prescription image, the price quote
+/// (`POST .../quote`) and the rejection (`POST .../reject`).
 class PharmacyRequestCubit extends Cubit<PharmacyRequestState> {
   final PharmacyRepository _repository;
   int? _requestId;
@@ -75,8 +76,68 @@ class PharmacyRequestCubit extends Cubit<PharmacyRequestState> {
       return;
     }
 
+    await _command(
+      current,
+      () => _repository.sendQuote(current.request, quote),
+      QuoteSentNotice.new,
+    );
+  }
+
+  /// Declines the request (`POST .../reject`) with [reason], the readable
+  /// text the customer may see. A request that moved on is announced and
+  /// reloaded; an empty reason is never sent.
+  Future<void> reject({required String reason}) async {
+    final PharmacyRequestState current = state;
+    if (current is! PharmacyRequestLoaded ||
+        current.isSending ||
+        !current.request.status.canReject ||
+        reason.trim().isEmpty) {
+      return;
+    }
+    await _command(
+      current,
+      () => _repository.reject(current.request, reason: reason),
+      RequestRejectedNotice.new,
+    );
+  }
+
+  /// Refetches the request, keeping the image already loaded and what is on
+  /// screen when it fails. For pull-to-refresh and live updates; a load
+  /// that never succeeded is retried in full.
+  Future<void> refresh() async {
+    final int? requestId = _requestId;
+    if (requestId == null) return;
+    final PharmacyRequestState current = state;
+    if (current is! PharmacyRequestLoaded) return load(requestId);
+    // An answer to a command in flight would be overwritten by an older
+    // read; it reloads afterwards if needed.
+    if (current.isSending) return;
+
+    final int generation = ++_generation;
+    final result = await _repository.getRequest(requestId);
+    final PharmacyRequestState latest = state;
+    if (isClosed ||
+        generation != _generation ||
+        latest is! PharmacyRequestLoaded ||
+        latest.isSending) {
+      return;
+    }
+    result.fold(
+      (_) {},
+      (PharmacyRequest request) => emit(latest.copyWith(request: request)),
+    );
+  }
+
+  /// Runs a quote or a rejection with the request marked as sending.
+  Future<void> _command(
+    PharmacyRequestLoaded current,
+    Future<Either<Failure, PharmacyRequest>> Function() send,
+    PharmacyNotice Function() onSuccess,
+  ) async {
+    // Any read in flight started before this command and is now stale.
+    ++_generation;
     emit(current.copyWith(isSending: true));
-    final result = await _repository.sendQuote(current.request, quote);
+    final Either<Failure, PharmacyRequest> result = await send();
     final PharmacyRequestState latest = state;
     if (isClosed || latest is! PharmacyRequestLoaded) return;
 
@@ -89,7 +150,7 @@ class PharmacyRequestCubit extends Cubit<PharmacyRequestState> {
               notice: RequestNotActionableNotice(),
             ),
           );
-          _reload();
+          refresh();
         } else {
           emit(
             latest.copyWith(
@@ -103,27 +164,9 @@ class PharmacyRequestCubit extends Cubit<PharmacyRequestState> {
         latest.copyWith(
           request: updated,
           isSending: false,
-          notice: QuoteSentNotice(),
+          notice: onSuccess(),
         ),
       ),
-    );
-  }
-
-  /// Refetches the request, keeping the image already loaded.
-  Future<void> _reload() async {
-    final int? requestId = _requestId;
-    if (requestId == null) return;
-    final int generation = ++_generation;
-    final result = await _repository.getRequest(requestId);
-    final PharmacyRequestState latest = state;
-    if (isClosed ||
-        generation != _generation ||
-        latest is! PharmacyRequestLoaded) {
-      return;
-    }
-    result.fold(
-      (_) {},
-      (PharmacyRequest request) => emit(latest.copyWith(request: request)),
     );
   }
 }

@@ -122,6 +122,39 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
+      testWidgets('a pharmacy notification links to its request', (
+        WidgetTester tester,
+      ) async {
+        final FakeNotificationsRepository repository =
+            FakeNotificationsRepository()
+              ..pages[1] = Right<Failure, NotificationsPage>(
+                NotificationsPage(
+                  items: <AppNotification>[
+                    AppNotification(
+                      id: 'p',
+                      title: 'Quote rejected',
+                      body: 'The customer rejected your price.',
+                      kind: NotificationKind.pharmacy,
+                      type: 'ssm.pharmacy.quote_rejected',
+                      pharmacyRequestId: 12,
+                      isRead: false,
+                      createdAt: DateTime.now(),
+                    ),
+                  ],
+                  hasMore: false,
+                ),
+              );
+
+        await _pump(tester, repository);
+
+        expect(
+          find.text(Strings.notificationViewPharmacyRequest),
+          findsOneWidget,
+        );
+        expect(find.text(Strings.notificationViewOrder), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+
       testWidgets('an empty inbox says so', (WidgetTester tester) async {
         await _pump(tester, FakeNotificationsRepository());
 

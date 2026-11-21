@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/services/push/push_target.dart';
 import '../../../../core/utils/values/app_colors.dart';
 import '../../../../core/utils/values/strings.dart';
 import '../../domain/entities/app_notification.dart';
@@ -11,6 +12,7 @@ extension NotificationKindDisplay on NotificationKind {
     NotificationKind.orderUpdate => Icons.receipt_long_rounded,
     NotificationKind.delivery => Icons.delivery_dining_rounded,
     NotificationKind.wallet => Icons.account_balance_wallet_rounded,
+    NotificationKind.pharmacy => Icons.local_pharmacy_rounded,
     NotificationKind.general => Icons.notifications_rounded,
   };
 
@@ -20,6 +22,7 @@ extension NotificationKindDisplay on NotificationKind {
     NotificationKind.orderUpdate => Strings.notificationKindOrderUpdate,
     NotificationKind.delivery => Strings.notificationKindDelivery,
     NotificationKind.wallet => Strings.notificationKindWallet,
+    NotificationKind.pharmacy => Strings.notificationKindPharmacy,
     NotificationKind.general => Strings.notificationKindGeneral,
   };
 
@@ -35,7 +38,20 @@ extension NotificationKindDisplay on NotificationKind {
       colors.warning.withValues(alpha: 0.14),
       colors.warning,
     ),
+    NotificationKind.pharmacy => (
+      colors.success.withValues(alpha: 0.12),
+      colors.success,
+    ),
     NotificationKind.general => (colors.border, colors.textSecondary),
+  };
+}
+
+extension NotificationTargetDisplay on PushTarget {
+  /// The tile's call to action; `null` when tapping opens nothing.
+  String? get linkLabel => switch (this) {
+    OrderPushTarget() => Strings.notificationViewOrder,
+    PharmacyRequestPushTarget() => Strings.notificationViewPharmacyRequest,
+    InboxPushTarget() => null,
   };
 }
 

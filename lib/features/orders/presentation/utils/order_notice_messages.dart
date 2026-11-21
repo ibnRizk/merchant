@@ -22,6 +22,17 @@ void showOrderNotice(BuildContext context, OrderNotice? notice) {
         isError: true,
         duration: const Duration(seconds: 4),
       );
+    case OrderNoLongerAcceptableNotice(:final serverMessage):
+      // The server localizes its message (X-localization); ours is the
+      // fallback.
+      showBrandSnackBar(
+        context,
+        serverMessage.isNotEmpty
+            ? serverMessage
+            : Strings.orderNoLongerAcceptable,
+        isError: true,
+        duration: const Duration(seconds: 4),
+      );
     case OrderDispatchRetriedNotice():
       showBrandSnackBar(context, Strings.dispatchRetried);
     case OrderActionFailedNotice(:final message):

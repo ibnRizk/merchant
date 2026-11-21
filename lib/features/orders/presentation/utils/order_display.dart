@@ -66,6 +66,35 @@ extension OrderDisplay on MerchantOrder {
 
   String get customerLabel => customerName.bidiIsolated;
 
+  /// Who cancelled, localized; `''` when unknown, so nothing is guessed.
+  String get cancelledByLabel =>
+      switch (cancelledBy.trim().toLowerCase().replaceAll('-', '_')) {
+        'customer' || 'user' => Strings.cancelledByCustomer,
+        'admin' || 'administrator' || 'system' => Strings.cancelledByAdmin,
+        'store' || 'merchant' || 'vendor' => Strings.cancelledByStore,
+        'driver' || 'delivery_man' || 'deliveryman' =>
+          Strings.cancelledByDriver,
+        _ => '',
+      };
+
+  /// The reason, localized when it is a known reason code, otherwise the
+  /// server's text as is.
+  String get cancellationReasonLabel {
+    final String reason = cancellationReason.trim();
+    final String text = switch (reason.toLowerCase()) {
+      'item_unavailable' => Strings.rejectReasonItemUnavailable,
+      'store_busy' => Strings.rejectReasonStoreBusy,
+      'store_closing' => Strings.rejectReasonStoreClosing,
+      'customer_request' => Strings.cancelReasonCustomerRequest,
+      'delivery_failed' ||
+      'undeliverable' ||
+      'trip_overdue' => Strings.cancelReasonDeliveryFailed,
+      'other' => Strings.rejectReasonOther,
+      _ => reason,
+    };
+    return text.bidiIsolated;
+  }
+
   String get paymentLabel => switch (paymentMethod) {
     '' => '',
     'cash_on_delivery' => Strings.paymentCash,

@@ -25,7 +25,7 @@ final class PharmacyRequestLoaded extends PharmacyRequestState {
   final PrescriptionStatus prescriptionStatus;
   final Uint8List? prescription;
 
-  /// A quote is in flight.
+  /// A quote or a rejection is in flight.
   final bool isSending;
 
   /// Describes only the emit it came with (see [PharmacyNotice]).
@@ -64,6 +64,10 @@ sealed class PharmacyNotice {
 final class QuoteSentNotice extends PharmacyNotice {
   // Not const: each notice must be a distinct instance.
   QuoteSentNotice();
+}
+
+final class RequestRejectedNotice extends PharmacyNotice {
+  RequestRejectedNotice();
 }
 
 final class QuoteInvalidNotice extends PharmacyNotice {

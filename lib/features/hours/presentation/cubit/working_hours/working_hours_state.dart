@@ -20,25 +20,28 @@ final class WorkingHoursLoadFailure extends WorkingHoursState {
 sealed class WorkingHoursReady extends WorkingHoursState {
   final List<DaySchedule> days;
 
-  const WorkingHoursReady(this.days);
+  /// IANA name the hours are read in (`Asia/Riyadh`); empty when unknown.
+  final String timezone;
+
+  const WorkingHoursReady(this.days, {this.timezone = ''});
 }
 
 final class WorkingHoursEditing extends WorkingHoursReady {
-  const WorkingHoursEditing(super.days);
+  const WorkingHoursEditing(super.days, {super.timezone});
 }
 
 final class WorkingHoursSaving extends WorkingHoursReady {
-  const WorkingHoursSaving(super.days);
+  const WorkingHoursSaving(super.days, {super.timezone});
 }
 
 /// Holds the schedule as the server saved it.
 final class WorkingHoursSaved extends WorkingHoursReady {
-  const WorkingHoursSaved(super.days);
+  const WorkingHoursSaved(super.days, {super.timezone});
 }
 
 /// Save failed; [days] keeps the unsaved edits so the merchant can retry.
 final class WorkingHoursSaveFailure extends WorkingHoursReady {
   final String message;
 
-  const WorkingHoursSaveFailure(super.days, this.message);
+  const WorkingHoursSaveFailure(super.days, this.message, {super.timezone});
 }

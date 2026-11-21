@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 
+import '../../../../core/entities/store_availability.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/error/guard_failure.dart';
 import '../../domain/repos/store_status_repository.dart';
@@ -12,6 +13,10 @@ class StoreStatusRepositoryImpl implements StoreStatusRepository {
     : _remote = remote;
 
   @override
-  Future<Either<Failure, bool>> setStoreOpen({required bool isOpen}) =>
-      guardFailure(() => _remote.setStoreOpen(isOpen: isOpen));
+  Future<Either<Failure, StoreAvailability>> getAvailability() =>
+      guardFailure(_remote.getAvailability);
+
+  @override
+  Future<Either<Failure, StoreAvailability>> setMode(AvailabilityMode mode) =>
+      guardFailure(() => _remote.setMode(mode));
 }

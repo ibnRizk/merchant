@@ -61,6 +61,29 @@ void main() {
     await reloaded;
   });
 
+  // Audit 1.1: the customer cancelled while the merchant was accepting.
+  test('a refused accept without a message falls back and reloads', () async {
+    repository.orderResult = Right(
+      anOrder(1, status: OrderStatus.pendingMerchant),
+    );
+    await cubit.load(1);
+    repository.onSendCommand = (_) async =>
+        const Left(TransitionRejectedFailure());
+    repository.orderResult = Right(anOrder(1, status: OrderStatus.cancelled));
+    final Future<OrderDetailsState> reloaded = cubit.stream.firstWhere(
+      (OrderDetailsState s) =>
+          s is OrderDetailsLoaded && s.order.status == OrderStatus.cancelled,
+    );
+
+    await cubit.accept();
+
+    expect(
+      (loaded().notice as OrderNoLongerAcceptableNotice).serverMessage,
+      isEmpty,
+    );
+    await reloaded;
+  });
+
   group('cancel', () {
     test('sends the reason, note and version of an accepted order', () async {
       await cubit.load(1);

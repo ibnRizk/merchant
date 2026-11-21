@@ -27,4 +27,47 @@ void main() {
       const InboxPushTarget(),
     );
   });
+
+  group('pharmacy notifications', () {
+    test('an accepted quote opens the order it became', () {
+      expect(
+        PushTarget.fromData(const <String, dynamic>{
+          'type': 'ssm.pharmacy.quote_accepted',
+          'pharmacy_request_id': '12',
+          'order_id': '100120',
+        }),
+        const OrderPushTarget(100120),
+      );
+    });
+
+    test('an accepted quote without an order id opens the request', () {
+      expect(
+        PushTarget.fromData(const <String, dynamic>{
+          'type': 'ssm.pharmacy.quote_accepted',
+          'pharmacy_request_id': '12',
+        }),
+        const PharmacyRequestPushTarget(12),
+      );
+    });
+
+    test('a rejected quote opens the request, even with an order id', () {
+      expect(
+        PushTarget.fromData(const <String, dynamic>{
+          'type': 'ssm.pharmacy.quote_rejected',
+          'request_id': '12',
+          'order_id': '5',
+        }),
+        const PharmacyRequestPushTarget(12),
+      );
+    });
+
+    test('a pharmacy notification without any id opens the inbox', () {
+      expect(
+        PushTarget.fromData(const <String, dynamic>{
+          'type': 'ssm.pharmacy.quote_rejected',
+        }),
+        const InboxPushTarget(),
+      );
+    });
+  });
 }

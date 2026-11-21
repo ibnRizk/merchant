@@ -27,6 +27,10 @@ enum PharmacyRequestStatus {
   /// Only these can be (re-)quoted; anything else gets HTTP 422
   /// `pharmacy_request_not_actionable`.
   bool get canQuote => this == submitted || this == quoted;
+
+  /// The pharmacy can decline while the customer hasn't accepted yet; the
+  /// server answers 422 `pharmacy_request_not_actionable` otherwise.
+  bool get canReject => canQuote;
 }
 
 /// The price a pharmacy sends for a request.
@@ -76,6 +80,17 @@ class PharmacyRequest extends Equatable {
   /// The last price sent, if any.
   final PharmacyQuote? quote;
 
+  /// What the customer pays for delivery, set by the server from the
+  /// distance; `null` when it sent none.
+  final double? deliveryFee;
+
+  /// Medicines + delivery as the server computed it (sent while quoted and
+  /// after conversion); `null` before a quote.
+  final double? totalAmount;
+
+  /// The COD order the request became once the customer accepted.
+  final int? orderId;
+
   const PharmacyRequest({
     required this.id,
     required this.status,
@@ -84,17 +99,52 @@ class PharmacyRequest extends Equatable {
     this.hasPrescription = false,
     this.createdAt,
     this.quote,
+    this.deliveryFee,
+    this.totalAmount,
+    this.orderId,
   });
 
-  /// This request after [quote] was accepted by the server.
-  PharmacyRequest quoted(PharmacyQuote quote) => PharmacyRequest(
-    id: id,
+  /// What the customer is asked to pay: the server's total, else the quote
+  /// plus the delivery fee. `null` until both parts are known.
+  double? get customerTotal {
+    final double? total = totalAmount;
+    if (total != null) return total;
+    final PharmacyQuote? price = quote;
+    final double? fee = deliveryFee;
+    return price == null || fee == null ? null : price.amount + fee;
+  }
+
+  /// This request after [quote] was accepted by the server. The old total
+  /// belonged to the old price, so it is dropped and [customerTotal]
+  /// recomputes it.
+  PharmacyRequest quoted(PharmacyQuote quote) => _copy(
     status: PharmacyRequestStatus.quoted,
+    quote: quote,
+    totalAmount: null,
+  );
+
+  /// This request after the server accepted the pharmacy's rejection.
+  PharmacyRequest rejected() => _copy(
+    status: PharmacyRequestStatus.rejected,
+    quote: quote,
+    totalAmount: totalAmount,
+  );
+
+  PharmacyRequest _copy({
+    required PharmacyRequestStatus status,
+    required PharmacyQuote? quote,
+    required double? totalAmount,
+  }) => PharmacyRequest(
+    id: id,
+    status: status,
     customerName: customerName,
     customerNote: customerNote,
     hasPrescription: hasPrescription,
     createdAt: createdAt,
     quote: quote,
+    deliveryFee: deliveryFee,
+    totalAmount: totalAmount,
+    orderId: orderId,
   );
 
   @override
@@ -106,5 +156,8 @@ class PharmacyRequest extends Equatable {
     hasPrescription,
     createdAt,
     quote,
+    deliveryFee,
+    totalAmount,
+    orderId,
   ];
 }

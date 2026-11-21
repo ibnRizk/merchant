@@ -18,9 +18,19 @@ abstract class PharmacyRepository {
 
   /// Sends (or replaces) the price. The customer then accepts, which
   /// creates a COD order, or rejects. Fails with a `ConflictFailure` when
-  /// the request can no longer be quoted.
+  /// the request can no longer be quoted. Safe to retry: a retry after a
+  /// network failure reuses its `Idempotency-Key`.
   Future<Either<Failure, PharmacyRequest>> sendQuote(
     PharmacyRequest request,
     PharmacyQuote quote,
   );
+
+  /// Declines the request; the customer is notified and may be shown
+  /// [reason] as is, so it is readable text, never a code. Fails with a
+  /// `ConflictFailure` when it can no longer be rejected. Safe to retry,
+  /// like [sendQuote].
+  Future<Either<Failure, PharmacyRequest>> reject(
+    PharmacyRequest request, {
+    required String reason,
+  });
 }

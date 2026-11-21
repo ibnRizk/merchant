@@ -1,4 +1,4 @@
-import '../utils/json_values.dart';
+import '../utils/notification_payload.dart';
 
 /// What happened on the merchant's private channel. Every event is a refresh
 /// signal only: screens re-read the REST endpoint they show, they never
@@ -29,7 +29,19 @@ class RealtimeEvent {
   /// The order the event is about, when the payload names one.
   final int? orderId;
 
-  const RealtimeEvent(this.type, {this.orderId});
+  /// For [RealtimeEventType.notificationCreated]: the notification's type
+  /// (`ssm.pharmacy.quote_accepted`...); `''` when the payload has none.
+  final String notificationType;
+
+  /// The pharmacy request the event is about, when the payload names one.
+  final int? pharmacyRequestId;
+
+  const RealtimeEvent(
+    this.type, {
+    this.orderId,
+    this.notificationType = '',
+    this.pharmacyRequestId,
+  });
 
   static const RealtimeEvent resync = RealtimeEvent(RealtimeEventType.resync);
 
@@ -38,7 +50,13 @@ class RealtimeEvent {
     final String bare = name.startsWith('.') ? name.substring(1) : name;
     for (final RealtimeEventType type in RealtimeEventType.values) {
       if (type.wireName == bare) {
-        return RealtimeEvent(type, orderId: _orderIdOf(data));
+        final NotificationPayload payload = NotificationPayload(data);
+        return RealtimeEvent(
+          type,
+          orderId: payload.orderId,
+          notificationType: payload.type,
+          pharmacyRequestId: payload.pharmacyRequestId,
+        );
       }
     }
     return null;
@@ -59,25 +77,39 @@ class RealtimeEvent {
   bool concernsOrder(int id) =>
       affectsOrders && (orderId == null || orderId == id);
 
-  /// Accepts `{order_id}`, `{orderId}` or `{order: {id}}`.
-  static int? _orderIdOf(Map<String, dynamic>? data) {
-    if (data == null) return null;
-    final dynamic order = data['order'];
-    final dynamic raw =
-        data['order_id'] ??
-        data['orderId'] ??
-        (order is Map ? order['id'] : null);
-    final int id = jsonInt(raw, fallback: -1);
-    return id > 0 ? id : null;
-  }
+  /// Pharmacy requests may have changed. No `ssm.pharmacy.*` socket event
+  /// exists: the customer's answer to a quote arrives as a notification
+  /// (one without a type counts as "maybe"), and an accepted quote also
+  /// creates an order.
+  bool get affectsPharmacy => switch (type) {
+    RealtimeEventType.resync || RealtimeEventType.orderCreated => true,
+    RealtimeEventType.notificationCreated =>
+      notificationType.isEmpty ||
+          notificationType.toLowerCase().contains('pharmacy') ||
+          pharmacyRequestId != null,
+    _ => false,
+  };
+
+  /// True when this event may concern pharmacy request [id]. Events without
+  /// a request id count as "maybe", like [concernsOrder].
+  bool concernsPharmacyRequest(int id) =>
+      affectsPharmacy && (pharmacyRequestId == null || pharmacyRequestId == id);
 
   @override
   bool operator ==(Object other) =>
-      other is RealtimeEvent && other.type == type && other.orderId == orderId;
+      other is RealtimeEvent &&
+      other.type == type &&
+      other.orderId == orderId &&
+      other.notificationType == notificationType &&
+      other.pharmacyRequestId == pharmacyRequestId;
 
   @override
-  int get hashCode => Object.hash(type, orderId);
+  int get hashCode =>
+      Object.hash(type, orderId, notificationType, pharmacyRequestId);
 
   @override
-  String toString() => 'RealtimeEvent($type, orderId: $orderId)';
+  String toString() =>
+      'RealtimeEvent($type, orderId: $orderId, '
+      'notificationType: $notificationType, '
+      'pharmacyRequestId: $pharmacyRequestId)';
 }

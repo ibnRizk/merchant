@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../config/locale/locale_cubit.dart';
 import '../../../../config/routes/app_routes.dart';
 import '../../../../core/realtime/realtime_event.dart';
+import '../../../../core/services/push/push_target.dart';
 import '../../../../core/utils/values/app_colors.dart';
 import '../../../../core/utils/values/strings.dart';
 import '../../../../core/widgets/back_title_bar.dart';
@@ -57,12 +58,20 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   void _open(AppNotification notification) {
     _cubit.markAsRead(notification);
-    final int? orderId = notification.orderId;
-    if (orderId != null) {
-      context.pushNamed(
-        AppRoutes.orderDetailsName,
-        pathParameters: <String, String>{'id': '$orderId'},
-      );
+    switch (notification.target) {
+      case OrderPushTarget(:final int orderId):
+        context.pushNamed(
+          AppRoutes.orderDetailsName,
+          pathParameters: <String, String>{'id': '$orderId'},
+        );
+      case PharmacyRequestPushTarget(:final int requestId):
+        context.pushNamed(
+          AppRoutes.pharmacyRequestName,
+          pathParameters: <String, String>{'id': '$requestId'},
+        );
+      case InboxPushTarget():
+        // Already in the inbox: the tile shows the whole message.
+        break;
     }
   }
 

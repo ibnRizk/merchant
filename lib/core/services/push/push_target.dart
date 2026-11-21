@@ -1,18 +1,43 @@
-import '../../utils/json_values.dart';
+import '../../utils/notification_payload.dart';
 
-/// Where tapping a push notification should take the merchant. Parsed from
-/// the FCM `data` block, whose values are all strings.
+/// Where a notification opens: a tapped push notification, or an inbox
+/// entry (where [InboxPushTarget] means "nowhere else").
 sealed class PushTarget {
   const PushTarget();
 
-  /// An order id wins: the merchant tapped to act on that order. Anything
-  /// else opens the inbox, where the full message is.
+  /// Parsed from the FCM `data` block, whose values are all strings.
   factory PushTarget.fromData(Map<String, dynamic> data) {
-    final int orderId = jsonInt(
-      data['order_id'] ?? data['orderId'],
-      fallback: -1,
+    final NotificationPayload payload = NotificationPayload(data);
+    return PushTarget.resolve(
+      type: payload.type,
+      orderId: payload.orderId,
+      pharmacyRequestId: payload.pharmacyRequestId,
     );
-    return orderId > 0 ? OrderPushTarget(orderId) : const InboxPushTarget();
+  }
+
+  /// The one rule for both push taps and inbox taps:
+  /// * an accepted pharmacy quote opens the order it became, when known;
+  /// * any other pharmacy notification opens its request;
+  /// * an order id opens that order (the merchant tapped to act on it);
+  /// * anything else opens the inbox, where the full message is.
+  factory PushTarget.resolve({
+    required String type,
+    int? orderId,
+    int? pharmacyRequestId,
+  }) {
+    final String event = type.trim().toLowerCase();
+    final bool isPharmacy =
+        event.contains('pharmacy') || pharmacyRequestId != null;
+    if (isPharmacy) {
+      if (orderId != null && event.endsWith('quote_accepted')) {
+        return OrderPushTarget(orderId);
+      }
+      if (pharmacyRequestId != null) {
+        return PharmacyRequestPushTarget(pharmacyRequestId);
+      }
+    }
+    if (orderId != null) return OrderPushTarget(orderId);
+    return const InboxPushTarget();
   }
 }
 
@@ -29,6 +54,19 @@ final class OrderPushTarget extends PushTarget {
   int get hashCode => orderId.hashCode;
 }
 
+final class PharmacyRequestPushTarget extends PushTarget {
+  final int requestId;
+
+  const PharmacyRequestPushTarget(this.requestId);
+
+  @override
+  bool operator ==(Object other) =>
+      other is PharmacyRequestPushTarget && other.requestId == requestId;
+
+  @override
+  int get hashCode => Object.hash(PharmacyRequestPushTarget, requestId);
+}
+
 final class InboxPushTarget extends PushTarget {
   const InboxPushTarget();
 
@@ -37,4 +75,7 @@ final class InboxPushTarget extends PushTarget {
 
   @override
   int get hashCode => 0;
+
+  @override
+  String toString() => 'InboxPushTarget()';
 }

@@ -1,9 +1,14 @@
 import 'package:dartz/dartz.dart';
 
+import '../../../../core/entities/store_availability.dart';
 import '../../../../core/error/failures.dart';
 
-/// Opens or closes the merchant's store for new orders.
+/// The store's availability button: open now, closed, or follow the
+/// working hours.
 abstract class StoreStatusRepository {
-  /// Returns whether the store is open according to the server.
-  Future<Either<Failure, bool>> setStoreOpen({required bool isOpen});
+  Future<Either<Failure, StoreAvailability>> getAvailability();
+
+  /// Returns the availability as the server applied it. Never send
+  /// [AvailabilityMode.unknown].
+  Future<Either<Failure, StoreAvailability>> setMode(AvailabilityMode mode);
 }

@@ -21,6 +21,14 @@ class MerchantOrder extends Equatable {
   final String paymentMethod;
   final double deliveryCharge;
 
+  /// Why the order was cancelled, as the server wrote it (a reason code or
+  /// free text); empty when it sent none.
+  final String cancellationReason;
+
+  /// Who cancelled it (`customer`, `admin`, `store`...); empty when the
+  /// server sent none.
+  final String cancelledBy;
+
   /// Lines, when the list response embeds them; otherwise empty and
   /// fetched separately.
   final List<OrderLine> lines;
@@ -37,6 +45,8 @@ class MerchantOrder extends Equatable {
     this.address = '',
     this.paymentMethod = '',
     this.deliveryCharge = 0,
+    this.cancellationReason = '',
+    this.cancelledBy = '',
     this.lines = const <OrderLine>[],
   });
 
@@ -53,6 +63,8 @@ class MerchantOrder extends Equatable {
         address: address,
         paymentMethod: paymentMethod,
         deliveryCharge: deliveryCharge,
+        cancellationReason: cancellationReason,
+        cancelledBy: cancelledBy,
         lines: lines,
       );
 
@@ -76,6 +88,8 @@ class MerchantOrder extends Equatable {
     address,
     paymentMethod,
     deliveryCharge,
+    cancellationReason,
+    cancelledBy,
     lines,
   ];
 }

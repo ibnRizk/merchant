@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/utils/bidi_text.dart';
+import '../../../../core/utils/price_format.dart';
 import '../../../../core/utils/values/app_colors.dart';
 import '../../../../core/utils/values/strings.dart';
 import '../../../../core/widgets/status_pill.dart';
+import '../../../app_config/presentation/cubit/app_config_cubit.dart';
 import '../../domain/entities/pharmacy_request.dart';
 import '../utils/pharmacy_display.dart';
 
-/// One request in the inbox: number, customer, note preview and status.
+/// One request in the inbox: number, customer, note preview, status, and
+/// what the customer pays once priced.
 class PharmacyRequestCard extends StatelessWidget {
   const PharmacyRequestCard({
     super.key,
@@ -94,6 +97,32 @@ class PharmacyRequestCard extends StatelessWidget {
                     color: colors.textPrimary,
                   ),
                 ),
+              ],
+              if (request.customerTotal case final double total) ...<Widget>[
+                const SizedBox(height: 8),
+                Text(
+                  '${Strings.customerTotal}: '
+                  '${formatMoney(total, context.currency)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'Cairo',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: colors.textPrimary,
+                  ),
+                ),
+                if (request.deliveryFee case final double fee)
+                  Text(
+                    '${Strings.deliveryFee}: ${formatMoney(fee, context.currency)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 12,
+                      color: colors.textSecondary,
+                    ),
+                  ),
               ],
               if (request.hasPrescription) ...<Widget>[
                 const SizedBox(height: 8),

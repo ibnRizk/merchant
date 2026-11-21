@@ -6,6 +6,7 @@ import '../../../../core/widgets/app_form_field.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../domain/entities/pharmacy_request.dart';
 import '../utils/pharmacy_display.dart';
+import 'quote_totals.dart';
 
 /// Amount, summary and note for a price quote, prefilled from the last
 /// quote when re-pricing. Calls [onSubmit] with a valid quote.
@@ -16,12 +17,17 @@ class QuoteForm extends StatefulWidget {
     required this.isSending,
     this.initial,
     this.currency = '',
+    this.deliveryFee,
   });
 
   final ValueChanged<PharmacyQuote> onSubmit;
   final bool isSending;
   final PharmacyQuote? initial;
   final String currency;
+
+  /// Added to the typed amount to preview what the customer pays; no
+  /// preview when the server sent no fee.
+  final double? deliveryFee;
 
   @override
   State<QuoteForm> createState() => _QuoteFormState();
@@ -75,6 +81,23 @@ class _QuoteFormState extends State<QuoteForm> {
                 ? PharmacyQuoteError.invalidAmount.message
                 : null,
           ),
+          if (widget.deliveryFee case final double fee) ...<Widget>[
+            const SizedBox(height: 8),
+            // Rebuilds only the preview as the amount is typed.
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: _amount,
+              builder: (_, TextEditingValue value, __) {
+                final double? amount = parsePrice(value.text);
+                final bool valid = amount != null && amount > 0;
+                return QuoteTotals(
+                  medicines: valid ? amount : null,
+                  deliveryFee: fee,
+                  total: valid ? amount + fee : null,
+                  currency: widget.currency,
+                );
+              },
+            ),
+          ],
           const SizedBox(height: 12),
           AppFormField(
             label: Strings.quoteSummary,

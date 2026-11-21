@@ -1,5 +1,6 @@
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/utils/json_values.dart';
+import '../../../../core/utils/notification_payload.dart';
 import '../../domain/entities/app_notification.dart';
 import '../../domain/entities/notifications_page.dart';
 
@@ -13,7 +14,9 @@ class AppNotificationModel extends AppNotification {
     required super.body,
     required super.kind,
     required super.isRead,
+    super.type,
     super.orderId,
+    super.pharmacyRequestId,
     super.createdAt,
   });
 
@@ -32,16 +35,17 @@ class AppNotificationModel extends AppNotification {
       return '';
     }
 
-    final int orderId = jsonInt(
-      json['order_id'] ?? data['order_id'] ?? data['orderId'],
-      fallback: -1,
-    );
+    final String type = pick(const <String>['event', 'type', 'kind']);
+    // Ids may sit at any depth (`data`, `data.payload`...).
+    final NotificationPayload payload = NotificationPayload(json);
     return AppNotificationModel(
       id: id,
       title: pick(const <String>['title', 'subject']),
       body: pick(const <String>['body', 'message', 'description']),
-      kind: kindOf(pick(const <String>['event', 'type', 'kind'])),
-      orderId: orderId > 0 ? orderId : null,
+      kind: kindOf(type),
+      type: type,
+      orderId: payload.orderId,
+      pharmacyRequestId: payload.pharmacyRequestId,
       // `is_read` per the API; `read_at` is the Laravel fallback.
       isRead: json.containsKey('is_read')
           ? isTruthy(json['is_read'])
@@ -54,6 +58,8 @@ class AppNotificationModel extends AppNotification {
   /// notification class names) are not a fixed list.
   static NotificationKind kindOf(String type) {
     final String t = type.toLowerCase();
+    // First: a pharmacy event may also mention its order.
+    if (t.contains('pharmacy')) return NotificationKind.pharmacy;
     if (t.contains('driver') || t.contains('dispatch')) {
       return NotificationKind.delivery;
     }

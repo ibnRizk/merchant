@@ -22,6 +22,39 @@ void main() {
       expect(order.itemsCount, 2);
     });
 
+    test('reads the cancellation reason and who cancelled', () {
+      final MerchantOrder order = MerchantOrderModel.fromJson(<String, dynamic>{
+        'id': 1,
+        'ssm_status': 'cancelled',
+        'cancellation_reason': ' delivery_failed ',
+        'cancelled_by': 'admin',
+      });
+
+      expect(order.cancellationReason, 'delivery_failed');
+      expect(order.cancelledBy, 'admin');
+    });
+
+    test('accepts the other cancellation spellings', () {
+      final MerchantOrder order = MerchantOrderModel.fromJson(<String, dynamic>{
+        'id': 1,
+        'cancel_reason': 'Customer changed their mind',
+        'canceled_by': 'customer',
+      });
+
+      expect(order.cancellationReason, 'Customer changed their mind');
+      expect(order.cancelledBy, 'customer');
+    });
+
+    test('no cancellation fields stay empty', () {
+      final MerchantOrder order = MerchantOrderModel.fromJson(<String, dynamic>{
+        'id': 1,
+        'cancellation_reason': null,
+      });
+
+      expect(order.cancellationReason, isEmpty);
+      expect(order.cancelledBy, isEmpty);
+    });
+
     test('falls back to the legacy order_status', () {
       final MerchantOrder order = MerchantOrderModel.fromJson(<String, dynamic>{
         'id': 1,

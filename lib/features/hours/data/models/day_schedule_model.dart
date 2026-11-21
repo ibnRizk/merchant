@@ -1,7 +1,9 @@
 import '../../../../core/error/exceptions.dart';
+import '../../../../core/models/store_availability_model.dart';
 import '../../../../core/utils/json_values.dart';
 import '../../domain/entities/clock_time.dart';
 import '../../domain/entities/day_schedule.dart';
+import '../../domain/entities/weekly_hours.dart';
 
 /// Maps `/vendor/working-hours` days:
 /// `{"day": 0, "is_open": true, "opening_time": "10:00", "closing_time": "22:00"}`.
@@ -62,6 +64,20 @@ class DayScheduleModel extends DaySchedule {
         else
           throw ServerException.unexpectedResponse(),
     ]..sort((DaySchedule a, DaySchedule b) => a.day.compareTo(b.day));
+  }
+
+  /// The days plus the timezone they are read in: the top-level `timezone`,
+  /// else the one inside `availability`.
+  static WeeklyHours weekFromResponse(dynamic response) {
+    final String timezone = response is Map
+        ? jsonText(response['timezone'])
+        : '';
+    return WeeklyHours(
+      days: listFromResponse(response),
+      timezone: timezone.isNotEmpty
+          ? timezone
+          : StoreAvailabilityModel.tryFromResponse(response)?.timezone ?? '',
+    );
   }
 
   static Map<String, dynamic> requestBody(

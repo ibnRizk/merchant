@@ -4,6 +4,7 @@ import 'package:dartz/dartz.dart';
 import 'package:ssm_merchant/core/error/failures.dart';
 import 'package:ssm_merchant/features/orders/domain/entities/merchant_order.dart';
 import 'package:ssm_merchant/features/orders/domain/entities/order_status.dart';
+import 'package:ssm_merchant/features/orders/domain/order_failures.dart';
 import 'package:ssm_merchant/features/orders/domain/params/order_command.dart';
 import 'package:ssm_merchant/features/orders/presentation/cubit/current_orders/current_orders_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -79,6 +80,61 @@ void main() {
   });
 
   group('failures', () {
+    // Audit 1.1: the customer cancelled while the merchant was accepting.
+    test(
+      "a refused accept carries the server's message and reloads the list",
+      () async {
+        await cubit.load();
+        repository.onSendCommand = (_) async => const Left(
+          TransitionRejectedFailure(message: ' الطلب لم يعد متاحاً '),
+        );
+        final Future<CurrentOrdersState> announced = cubit.stream.firstWhere(
+          (CurrentOrdersState s) =>
+              s is CurrentOrdersLoaded &&
+              s.notice is OrderNoLongerAcceptableNotice,
+        );
+
+        await cubit.accept(orderById(1));
+        final CurrentOrdersLoaded state =
+            await announced as CurrentOrdersLoaded;
+        await Future<void>.delayed(Duration.zero);
+
+        expect(
+          (state.notice as OrderNoLongerAcceptableNotice).serverMessage,
+          'الطلب لم يعد متاحاً',
+        );
+        expect(repository.currentRequests, 2);
+      },
+    );
+
+    test('a refused transition on another command stays a conflict', () async {
+      await cubit.load();
+      repository.onSendCommand = (_) async =>
+          const Left(TransitionRejectedFailure());
+      final Future<CurrentOrdersState> conflict = cubit.stream.firstWhere(
+        (CurrentOrdersState s) =>
+            s is CurrentOrdersLoaded && s.notice is OrderConflictNotice,
+      );
+
+      await cubit.advance(orderById(2));
+
+      await conflict;
+    });
+
+    test('a 404 on accept stays a conflict', () async {
+      await cubit.load();
+      repository.onSendCommand = (_) async =>
+          const Left(TransitionRejectedFailure(notFound: true));
+      final Future<CurrentOrdersState> conflict = cubit.stream.firstWhere(
+        (CurrentOrdersState s) =>
+            s is CurrentOrdersLoaded && s.notice is OrderConflictNotice,
+      );
+
+      await cubit.accept(orderById(1));
+
+      await conflict;
+    });
+
     test('a conflict announces it and reloads the list', () async {
       await cubit.load();
       repository.onSendCommand = (_) async =>

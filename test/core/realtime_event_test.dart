@@ -93,4 +93,75 @@ void main() {
       expect(unknown.concernsOrder(6), isTrue);
     });
   });
+
+  group('pharmacy', () {
+    test('a notification event carries its type and request id', () {
+      final RealtimeEvent? event = RealtimeEvent.fromWire(
+        'ssm.notification.created',
+        <String, dynamic>{
+          'type': 'ssm.pharmacy.quote_accepted',
+          'data': <String, dynamic>{'pharmacy_request_id': 8},
+        },
+      );
+
+      expect(event?.notificationType, 'ssm.pharmacy.quote_accepted');
+      expect(event?.pharmacyRequestId, 8);
+    });
+
+    test('a pharmacy notification affects pharmacy screens', () {
+      const RealtimeEvent event = RealtimeEvent(
+        RealtimeEventType.notificationCreated,
+        notificationType: 'ssm.pharmacy.quote_rejected',
+      );
+
+      expect(event.affectsPharmacy, isTrue);
+    });
+
+    test('a notification of another type does not', () {
+      const RealtimeEvent event = RealtimeEvent(
+        RealtimeEventType.notificationCreated,
+        notificationType: 'ssm.order.created',
+      );
+
+      expect(event.affectsPharmacy, isFalse);
+    });
+
+    test('an untyped notification, a new order and a resync may', () {
+      expect(
+        const RealtimeEvent(
+          RealtimeEventType.notificationCreated,
+        ).affectsPharmacy,
+        isTrue,
+      );
+      expect(
+        const RealtimeEvent(RealtimeEventType.orderCreated).affectsPharmacy,
+        isTrue,
+      );
+      expect(RealtimeEvent.resync.affectsPharmacy, isTrue);
+    });
+
+    test('order status changes do not', () {
+      expect(
+        const RealtimeEvent(
+          RealtimeEventType.orderStatusChanged,
+        ).affectsPharmacy,
+        isFalse,
+      );
+    });
+
+    test(
+      'concernsPharmacyRequest matches its request, or any when unknown',
+      () {
+        const RealtimeEvent forEight = RealtimeEvent(
+          RealtimeEventType.notificationCreated,
+          notificationType: 'ssm.pharmacy.quote_accepted',
+          pharmacyRequestId: 8,
+        );
+
+        expect(forEight.concernsPharmacyRequest(8), isTrue);
+        expect(forEight.concernsPharmacyRequest(9), isFalse);
+        expect(RealtimeEvent.resync.concernsPharmacyRequest(9), isTrue);
+      },
+    );
+  });
 }

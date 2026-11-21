@@ -51,6 +51,11 @@ class PushTapRouter {
       AppRoutes.orderDetailsName,
       pathParameters: <String, String>{'id': '$orderId'},
     ),
+    PharmacyRequestPushTarget(:final int requestId) =>
+      AppRoutes.router.pushNamed(
+        AppRoutes.pharmacyRequestName,
+        pathParameters: <String, String>{'id': '$requestId'},
+      ),
     InboxPushTarget() => AppRoutes.router.pushNamed(
       AppRoutes.notificationsName,
     ),

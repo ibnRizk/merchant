@@ -3,6 +3,7 @@ import 'package:ssm_merchant/core/error/failures.dart';
 import 'package:ssm_merchant/features/orders/data/datasources/orders_remote_data_source.dart';
 import 'package:ssm_merchant/features/orders/data/repos/orders_repository_impl.dart';
 import 'package:ssm_merchant/features/orders/domain/entities/order_status.dart';
+import 'package:ssm_merchant/features/orders/domain/order_failures.dart';
 import 'package:ssm_merchant/features/orders/domain/params/order_command.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -96,5 +97,50 @@ void main() {
     final result = await repository.sendCommand(accept);
 
     expect(result.fold((Failure f) => f, (_) => null), isA<ConflictFailure>());
+  });
+
+  // Audit 1.1: accepting an order the customer just cancelled.
+  test('422 order-transition-invalid keeps its meaning', () async {
+    client.error = const ServerException(
+      message: 'Transition not allowed',
+      statusCode: 422,
+      code: 'order-transition-invalid',
+    );
+
+    final result = await repository.sendCommand(accept);
+
+    final Failure? failure = result.fold((Failure f) => f, (_) => null);
+    expect(
+      failure,
+      const TransitionRejectedFailure(message: 'Transition not allowed'),
+    );
+    expect(failure?.meansTransitionRefused, isTrue);
+  });
+
+  test('404 is stale but not a refused transition', () async {
+    client.error = const ServerException(message: 'Not found', statusCode: 404);
+
+    final result = await repository.sendCommand(accept);
+
+    final Failure? failure = result.fold((Failure f) => f, (_) => null);
+    expect(failure?.meansStaleOrder, isTrue);
+    expect(failure?.meansTransitionRefused, isFalse);
+  });
+
+  test('another 422 stays a validation error with its message', () async {
+    client.error = const ServerException(
+      message: 'The reason field is required.',
+      statusCode: 422,
+    );
+
+    final result = await repository.sendCommand(accept);
+
+    expect(
+      result.fold((Failure f) => f, (_) => null),
+      const ServerFailure(
+        message: 'The reason field is required.',
+        statusCode: 422,
+      ),
+    );
   });
 }

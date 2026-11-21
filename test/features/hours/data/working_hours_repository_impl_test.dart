@@ -5,6 +5,7 @@ import 'package:ssm_merchant/features/hours/data/datasources/working_hours_remot
 import 'package:ssm_merchant/features/hours/data/repos/working_hours_repository_impl.dart';
 import 'package:ssm_merchant/features/hours/domain/entities/clock_time.dart';
 import 'package:ssm_merchant/features/hours/domain/entities/day_schedule.dart';
+import 'package:ssm_merchant/features/hours/domain/entities/weekly_hours.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/fake_dio_consumer.dart';
@@ -42,7 +43,40 @@ void main() {
   test('returns all seven days', () async {
     final result = await repository.getWorkingHours();
 
-    expect(result.fold((_) => null, (List<DaySchedule> d) => d.length), 7);
+    expect(result.fold((_) => null, (WeeklyHours w) => w.days.length), 7);
+  });
+
+  test('reads the top-level timezone', () async {
+    client.response = week()..['timezone'] = 'Asia/Riyadh';
+
+    final result = await repository.getWorkingHours();
+
+    expect(
+      result.fold((_) => null, (WeeklyHours w) => w.timezone),
+      'Asia/Riyadh',
+    );
+  });
+
+  test('falls back to the timezone inside availability', () async {
+    client.response = week()
+      ..['availability'] = <String, dynamic>{
+        'mode': 'schedule',
+        'is_accepting_orders': true,
+        'timezone': 'Asia/Riyadh',
+      };
+
+    final result = await repository.getWorkingHours();
+
+    expect(
+      result.fold((_) => null, (WeeklyHours w) => w.timezone),
+      'Asia/Riyadh',
+    );
+  });
+
+  test('no timezone anywhere stays empty', () async {
+    final result = await repository.getWorkingHours();
+
+    expect(result.fold((_) => null, (WeeklyHours w) => w.timezone), '');
   });
 
   test('saves with a PUT of the days payload', () async {
@@ -73,7 +107,7 @@ void main() {
     final result = await repository.saveWorkingHours(const <DaySchedule>[]);
 
     expect(
-      result.fold((_) => null, (List<DaySchedule> d) => d[5].isOpen),
+      result.fold((_) => null, (WeeklyHours w) => w.days[5].isOpen),
       false,
     );
   });

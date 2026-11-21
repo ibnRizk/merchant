@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ssm_merchant/config/locale/locale_cubit.dart';
 import 'package:ssm_merchant/config/themes/app_theme.dart';
 import 'package:ssm_merchant/core/error/failures.dart';
+import 'package:ssm_merchant/core/realtime/realtime_hub.dart';
 import 'package:ssm_merchant/core/services/local_storage/app_shared_preferences.dart';
 import 'package:ssm_merchant/core/utils/values/strings.dart';
 import 'package:ssm_merchant/features/app_config/domain/entities/app_config.dart';
@@ -108,9 +109,12 @@ void main() {
   setUpAll(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final SharedPreferences prefs = await SharedPreferences.getInstance();
-    ServiceLocator.instance.registerLazySingleton<AppSharedPreferences>(
-      () => AppSharedPreferencesImpl(instance: prefs),
-    );
+    ServiceLocator.instance
+      ..registerLazySingleton<AppSharedPreferences>(
+        () => AppSharedPreferencesImpl(instance: prefs),
+      )
+      // The pharmacy screens refresh on live updates.
+      ..registerLazySingleton<RealtimeHub>(RealtimeHub.new);
     await registerTestLocalizations();
     await initializeDateFormatting();
   });

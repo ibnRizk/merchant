@@ -165,7 +165,12 @@ class OrderDetailsCubit extends Cubit<OrderDetailsState> {
         // A stale order (409 version, 422 transition refused — e.g. the
         // customer cancelled meanwhile) is re-read, not just reported.
         if (failure.meansStaleOrder) {
-          emit(latest.copyWith(isBusy: false, notice: OrderConflictNotice()));
+          emit(
+            latest.copyWith(
+              isBusy: false,
+              notice: staleOrderNotice(failure, command.action),
+            ),
+          );
           refresh();
         } else {
           emit(

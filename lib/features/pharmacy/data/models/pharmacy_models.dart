@@ -12,6 +12,9 @@ class PharmacyRequestModel extends PharmacyRequest {
     super.hasPrescription,
     super.createdAt,
     super.quote,
+    super.deliveryFee,
+    super.totalAmount,
+    super.orderId,
   });
 
   factory PharmacyRequestModel.fromJson(Map<String, dynamic> json) {
@@ -23,6 +26,11 @@ class PharmacyRequestModel extends PharmacyRequest {
           ].where((String part) => part.isNotEmpty).join(' ')
         : jsonText(json['customer_name']);
     final double? amount = double.tryParse('${json['medicine_amount']}');
+    final dynamic order = json['order'];
+    final int orderId = jsonInt(
+      json['order_id'] ?? (order is Map ? order['id'] : null),
+      fallback: -1,
+    );
 
     return PharmacyRequestModel(
       id: jsonInt(json['id']),
@@ -42,6 +50,10 @@ class PharmacyRequestModel extends PharmacyRequest {
               summary: jsonText(json['medicine_summary']),
               note: jsonText(json['pharmacy_note']),
             ),
+      // `null` (not 0) when missing: a missing total must not read as free.
+      deliveryFee: double.tryParse('${json['delivery_fee']}'),
+      totalAmount: double.tryParse('${json['total_amount']}'),
+      orderId: orderId > 0 ? orderId : null,
     );
   }
 }
@@ -62,3 +74,9 @@ extension PharmacyQuoteRequest on PharmacyQuote {
     if (note.trim().isNotEmpty) 'pharmacy_note': note.trim(),
   };
 }
+
+/// `POST /vendor/pharmacy-requests/{id}/reject` body. The endpoint takes
+/// `reason` only (no `note`), and it may reach the customer as is.
+Map<String, dynamic> pharmacyRejectBody(String reason) => <String, dynamic>{
+  'reason': reason.trim(),
+};

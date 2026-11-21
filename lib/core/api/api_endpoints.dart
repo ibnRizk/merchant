@@ -15,7 +15,12 @@ abstract class ApiEndpoints {
   // --- Session and profile (token) ---
   static const String vendorProfile = '/vendor/profile';
   static const String vendorLogout = '/vendor/logout';
-  static const String updateActiveStatus = '/vendor/update-active-status';
+
+  /// `GET` reads the availability button, `POST {mode}` sets it
+  /// (`open` / `closed` / `schedule`). Replaces the legacy
+  /// `/vendor/update-active-status`, whose `is_open: true` now locks the
+  /// store open regardless of the working hours.
+  static const String availability = '/vendor/availability';
   static const String workingHours = '/vendor/working-hours';
   static const String dashboardStats = '/vendor/dashboard-stats';
   static const String vendorConfig = '/vendor/config';
@@ -63,6 +68,7 @@ abstract class ApiEndpoints {
   static String pharmacyPrescription(int id) =>
       '$pharmacyRequests/$id/prescription';
   static String pharmacyQuote(int id) => '$pharmacyRequests/$id/quote';
+  static String pharmacyReject(int id) => '$pharmacyRequests/$id/reject';
 
   // --- Orders (approved) ---
   static const String currentOrders = '/vendor/current-orders';

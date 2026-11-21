@@ -1,11 +1,14 @@
 import '../../../../core/api/api_endpoints.dart';
 import '../../../../core/api/dio_consumer.dart';
-import '../../../../core/utils/json_values.dart';
+import '../../../../core/entities/store_availability.dart';
+import '../../../../core/models/store_availability_model.dart';
 
-/// Talks to `POST /vendor/update-active-status`. Throws `AppException`s; the
-/// repository turns them into failures.
+/// Talks to `GET` and `POST /vendor/availability`. Throws `AppException`s;
+/// the repository turns them into failures.
 abstract class StoreStatusRemoteDataSource {
-  Future<bool> setStoreOpen({required bool isOpen});
+  Future<StoreAvailability> getAvailability();
+
+  Future<StoreAvailability> setMode(AvailabilityMode mode);
 }
 
 class StoreStatusRemoteDataSourceImpl implements StoreStatusRemoteDataSource {
@@ -14,17 +17,19 @@ class StoreStatusRemoteDataSourceImpl implements StoreStatusRemoteDataSource {
   const StoreStatusRemoteDataSourceImpl({required DioConsumer client})
     : _client = client;
 
-  /// Answers `{message, active}`; trusts the request when `active` is
-  /// missing, since a 2xx means it was applied.
   @override
-  Future<bool> setStoreOpen({required bool isOpen}) async {
-    final dynamic response = await _client.post(
-      ApiEndpoints.updateActiveStatus,
-      body: <String, dynamic>{'is_open': isOpen},
-    );
-    if (response is Map && response.containsKey('active')) {
-      return isTruthy(response['active']);
-    }
-    return isOpen;
-  }
+  Future<StoreAvailability> getAvailability() async =>
+      StoreAvailabilityModel.fromResponse(
+        await _client.get(ApiEndpoints.availability),
+      );
+
+  /// Answers `{message, active, availability}`; only `availability` is read.
+  @override
+  Future<StoreAvailability> setMode(AvailabilityMode mode) async =>
+      StoreAvailabilityModel.fromResponse(
+        await _client.post(
+          ApiEndpoints.availability,
+          body: <String, dynamic>{'mode': mode.wireName},
+        ),
+      );
 }

@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 
+import '../../../../core/api/idempotent_sender.dart';
 import '../../../../core/api/status_code.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/error/guard_failure.dart';
@@ -16,20 +17,16 @@ class OrdersRepositoryImpl implements OrdersRepository {
   static const int pageSize = 20;
 
   final OrdersRemoteDataSource _remote;
-  final String Function() _newKey;
 
-  /// Keys of requests whose last attempt failed on the network: the server
-  /// may have applied them, so a retry must reuse the key rather than risk
-  /// acting twice. Keyed by the [OrderCommand], or by a
-  /// `(retryDispatch: orderId)` record. Lives as long as this (singleton)
-  /// repository.
-  final Map<Object, String> _unconfirmedKeys = <Object, String>{};
+  /// Requests are keyed by the [OrderCommand], or by a
+  /// `(retryDispatch: orderId)` record; the resource is the order id.
+  final IdempotentSender _sender;
 
   OrdersRepositoryImpl({
     required OrdersRemoteDataSource remote,
     String Function() newKey = generateIdempotencyKey,
   }) : _remote = remote,
-       _newKey = newKey;
+       _sender = IdempotentSender(newKey: newKey);
 
   @override
   Future<Either<Failure, List<MerchantOrder>>> getCurrentOrders() =>
@@ -60,14 +57,11 @@ class OrdersRepositoryImpl implements OrdersRepository {
   );
 
   @override
-  Future<Either<Failure, Unit>> retryDispatch(int orderId) => _sendOnce(
-    (retryDispatch: orderId),
-    orderId,
-    (String key) async {
-      await _remote.retryDispatch(orderId, idempotencyKey: key);
-      return unit;
-    },
-  );
+  Future<Either<Failure, Unit>> retryDispatch(int orderId) =>
+      _sendOnce((retryDispatch: orderId), orderId, (String key) async {
+        await _remote.retryDispatch(orderId, idempotencyKey: key);
+        return unit;
+      });
 
   /// Sends an order action with an `Idempotency-Key`, reusing the key of a
   /// [request] whose last attempt never got an answer.
@@ -76,32 +70,15 @@ class OrdersRepositoryImpl implements OrdersRepository {
     int orderId,
     Future<T> Function(String key) send,
   ) async {
-    final String key = _unconfirmedKeys[request] ?? _newKey();
-    final Either<Failure, T> result = await guardFailure(() => send(key));
-    return result.fold(
-      (Failure failure) {
-        if (failure is NetworkFailure) {
-          _unconfirmedKeys[request] = key;
-        } else {
-          _unconfirmedKeys.remove(request);
-        }
-        return Left<Failure, T>(_staleOrderFailure(failure) ?? failure);
-      },
-      (T value) {
-        // The order moved on: any other pending request for it is stale.
-        _unconfirmedKeys.removeWhere(
-          (Object pending, _) => _orderIdOf(pending) == orderId,
-        );
-        return Right<Failure, T>(value);
-      },
+    final Either<Failure, T> result = await _sender.send<T>(
+      request: request,
+      resource: orderId,
+      send: send,
+    );
+    return result.leftMap(
+      (Failure failure) => _staleOrderFailure(failure) ?? failure,
     );
   }
-
-  static int? _orderIdOf(Object request) => switch (request) {
-    OrderCommand(:final int orderId) => orderId,
-    (retryDispatch: final int orderId) => orderId,
-    _ => null,
-  };
 
   /// 422 `order_transition_invalid` and 404 mean the local copy of the order
   /// is stale. Other 422s are validation errors and keep their message.
@@ -113,6 +90,9 @@ class OrdersRepositoryImpl implements OrdersRepository {
     if (!transitionInvalid && failure.statusCode != StatusCode.notFound) {
       return null;
     }
-    return TransitionRejectedFailure(message: failure.message);
+    return TransitionRejectedFailure(
+      message: failure.message,
+      notFound: !transitionInvalid,
+    );
   }
 }

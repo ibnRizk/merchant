@@ -172,6 +172,28 @@ class _OrderDetailsBody extends StatelessWidget {
             ],
           ],
         ),
+        // Only what the server stated: e.g. an admin closing a trip that
+        // overran shows who and why.
+        if (order.status.isCancelled &&
+            (order.cancelledByLabel.isNotEmpty ||
+                order.cancellationReason.isNotEmpty)) ...<Widget>[
+          const SizedBox(height: 12),
+          OrderDetailsSection(
+            children: <Widget>[
+              if (order.cancelledByLabel.isNotEmpty)
+                OrderInfoField(
+                  label: Strings.cancelledByLabel,
+                  value: order.cancelledByLabel,
+                ),
+              if (order.cancellationReason.isNotEmpty)
+                OrderInfoField(
+                  label: Strings.cancellationReasonLabel,
+                  value: order.cancellationReasonLabel,
+                  maxLines: 3,
+                ),
+            ],
+          ),
+        ],
         const SizedBox(height: 12),
         OrderDetailsSection(
           children: <Widget>[

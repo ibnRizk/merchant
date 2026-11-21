@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/utils/bidi_text.dart';
 import '../../../../core/utils/values/app_colors.dart';
-import '../../../../core/utils/values/strings.dart';
 import '../../domain/entities/app_notification.dart';
 import '../utils/notification_display.dart';
 
@@ -101,7 +100,7 @@ class NotificationTile extends StatelessWidget {
                                           context,
                                         ).languageCode,
                                       ),
-                                showsOrderLink: notification.orderId != null,
+                                linkLabel: notification.target.linkLabel,
                                 unread: unread,
                               ),
                             ),
@@ -156,14 +155,16 @@ class _Content extends StatelessWidget {
     required this.title,
     required this.body,
     required this.time,
-    required this.showsOrderLink,
+    required this.linkLabel,
     required this.unread,
   });
 
   final String title;
   final String body;
   final String? time;
-  final bool showsOrderLink;
+
+  /// The call to action under the body; hidden when `null`.
+  final String? linkLabel;
   final bool unread;
 
   @override
@@ -236,13 +237,13 @@ class _Content extends StatelessWidget {
             ),
           ),
         ],
-        if (showsOrderLink) ...<Widget>[
+        if (linkLabel != null) ...<Widget>[
           const SizedBox(height: 8),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Text(
-                Strings.notificationViewOrder,
+                linkLabel!,
                 style: TextStyle(
                   fontFamily: 'Cairo',
                   fontSize: 12.5,

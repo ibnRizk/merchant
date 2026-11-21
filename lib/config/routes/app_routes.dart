@@ -150,8 +150,9 @@ abstract class AppRoutes {
             BlocProvider<StoreStatusCubit>(
               create: (_) =>
                   ServiceLocator.instance<
-                    StoreStatusCubit
-                  >(),
+                      StoreStatusCubit
+                    >()
+                    ..load(),
             ),
             BlocProvider<AnalyticsCubit>(
               create: (_) =>

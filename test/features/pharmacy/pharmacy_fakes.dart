@@ -29,10 +29,15 @@ class FakePharmacyRepository implements PharmacyRepository {
     Uint8List.fromList(<int>[1, 2, 3]),
   );
   Either<Failure, Unit> quoteResult = const Right(unit);
+  Either<Failure, Unit> rejectResult = const Right(unit);
+
+  /// When set, `getRequest` waits for it (to test overlapping reads).
+  Future<Either<Failure, PharmacyRequest>>? pendingRequest;
 
   int requestCalls = 0;
   int prescriptionCalls = 0;
   final List<PharmacyQuote> quotes = <PharmacyQuote>[];
+  final List<String> rejects = <String>[];
 
   @override
   Future<Either<Failure, List<PharmacyRequest>>> getRequests() async =>
@@ -41,7 +46,16 @@ class FakePharmacyRepository implements PharmacyRepository {
   @override
   Future<Either<Failure, PharmacyRequest>> getRequest(int id) async {
     requestCalls++;
-    return requestResult;
+    return pendingRequest ?? requestResult;
+  }
+
+  @override
+  Future<Either<Failure, PharmacyRequest>> reject(
+    PharmacyRequest request, {
+    required String reason,
+  }) async {
+    rejects.add(reason);
+    return rejectResult.map((_) => request.rejected());
   }
 
   @override

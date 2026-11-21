@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ssm_merchant/core/error/exceptions.dart';
+import 'package:ssm_merchant/core/services/push/push_target.dart';
 import 'package:ssm_merchant/features/notifications/data/models/notification_models.dart';
 import 'package:ssm_merchant/features/notifications/domain/entities/app_notification.dart';
 
@@ -83,6 +84,72 @@ void main() {
         NotificationKind.wallet,
       );
       expect(AppNotificationModel.kindOf(''), NotificationKind.general);
+    });
+
+    test('ssm.pharmacy.* is the pharmacy kind', () {
+      expect(
+        AppNotificationModel.kindOf('ssm.pharmacy.quote_accepted'),
+        NotificationKind.pharmacy,
+      );
+      expect(
+        AppNotificationModel.kindOf('ssm.pharmacy.quote_rejected'),
+        NotificationKind.pharmacy,
+      );
+    });
+  });
+
+  group('pharmacy notifications', () {
+    test('read the request id from data and open the request', () {
+      final AppNotification n = AppNotificationModel.fromJson(
+        const <String, dynamic>{
+          'id': 'p1',
+          'type': 'ssm.pharmacy.quote_rejected',
+          'data': <String, dynamic>{'pharmacy_request_id': 12},
+        },
+      );
+
+      expect(n.kind, NotificationKind.pharmacy);
+      expect(n.pharmacyRequestId, 12);
+      expect(n.target, const PharmacyRequestPushTarget(12));
+    });
+
+    test('an accepted quote with its order opens the order', () {
+      final AppNotification n = AppNotificationModel.fromJson(
+        const <String, dynamic>{
+          'id': 'p2',
+          'type': 'ssm.pharmacy.quote_accepted',
+          'data': <String, dynamic>{
+            'payload': <String, dynamic>{
+              'request_id': '12',
+              'order_id': '100120',
+            },
+          },
+        },
+      );
+
+      expect(n.pharmacyRequestId, 12);
+      expect(n.orderId, 100120);
+      expect(n.target, const OrderPushTarget(100120));
+    });
+
+    test('an order notification still opens its order', () {
+      final AppNotification n = AppNotificationModel.fromJson(
+        const <String, dynamic>{
+          'id': 'o1',
+          'type': 'ssm.order.created',
+          'order_id': 9,
+        },
+      );
+
+      expect(n.target, const OrderPushTarget(9));
+    });
+
+    test('a notification about nothing opens nothing', () {
+      final AppNotification n = AppNotificationModel.fromJson(
+        const <String, dynamic>{'id': 'g1', 'type': 'promo'},
+      );
+
+      expect(n.target, const InboxPushTarget());
     });
   });
 

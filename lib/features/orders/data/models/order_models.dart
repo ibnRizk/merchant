@@ -20,6 +20,8 @@ class MerchantOrderModel extends MerchantOrder {
     super.address,
     super.paymentMethod,
     super.deliveryCharge,
+    super.cancellationReason,
+    super.cancelledBy,
     super.lines,
   });
 
@@ -56,6 +58,18 @@ class MerchantOrderModel extends MerchantOrder {
       address: _text(address?['address']),
       paymentMethod: _text(json['payment_method']),
       deliveryCharge: _double(json['delivery_charge']),
+      // Not in the docs yet; read under the spellings the backend uses
+      // elsewhere so the details screen shows them once sent.
+      cancellationReason: _firstText(json, const <String>[
+        'cancellation_reason',
+        'cancel_reason',
+        'canceled_reason',
+        'cancellation_note',
+      ]),
+      cancelledBy: _firstText(json, const <String>[
+        'cancelled_by',
+        'canceled_by',
+      ]),
       lines: lines,
     );
   }
@@ -161,6 +175,15 @@ dynamic _decode(String text) {
 }
 
 String _text(dynamic value) => value == null ? '' : value.toString().trim();
+
+/// The first non-empty value among [keys].
+String _firstText(Map<String, dynamic> json, List<String> keys) {
+  for (final String key in keys) {
+    final String value = _text(json[key]);
+    if (value.isNotEmpty) return value;
+  }
+  return '';
+}
 
 int _int(dynamic value, {int fallback = 0}) =>
     int.tryParse('$value') ?? double.tryParse('$value')?.toInt() ?? fallback;
