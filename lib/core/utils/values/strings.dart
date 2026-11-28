@@ -778,6 +778,23 @@ abstract class Strings {
   static const String _locationRequired = 'location_required';
   static String get locationRequired => _locationRequired.tr;
 
+  static const String _mapUnavailable = 'map_unavailable';
+  static String get mapUnavailable => _mapUnavailable.tr;
+
+  static const String _locationServiceDisabled = 'location_service_disabled';
+  static String get locationServiceDisabled => _locationServiceDisabled.tr;
+
+  static const String _locationPermissionDenied = 'location_permission_denied';
+  static String get locationPermissionDenied => _locationPermissionDenied.tr;
+
+  static const String _locationPermissionDeniedForever =
+      'location_permission_denied_forever';
+  static String get locationPermissionDeniedForever =>
+      _locationPermissionDeniedForever.tr;
+
+  static const String _locationUnavailable = 'location_unavailable';
+  static String get locationUnavailable => _locationUnavailable.tr;
+
   // --- Splash / onboarding ---
   static const String _splashTagline = 'splash_tagline';
   static String get splashTagline => _splashTagline.tr;
