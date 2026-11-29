@@ -5,6 +5,8 @@ import 'package:google_maps_flutter/google_maps_flutter.dart'
     show LatLng;
 import 'package:ssm_merchant/features/notifications/presentation/pages/notifications_screen.dart';
 
+import '../../core/services/location/device_location_service.dart';
+import '../../core/services/maps/maps_availability.dart';
 import '../../core/widgets/slider_photo.dart';
 import '../../features/auth/domain/entities/merchant_auth_result.dart';
 import '../../features/auth/presentation/cubit/forgot_password/forgot_password_cubit.dart';
@@ -309,6 +311,10 @@ abstract class AppRoutes {
         builder: (_, GoRouterState state) =>
             LocationPickerScreen(
               initialLocation: state.extra as LatLng?,
+              locationService:
+                  ServiceLocator.instance<DeviceLocationService>(),
+              mapsAvailability:
+                  ServiceLocator.instance<MapsAvailability>(),
             ),
       ),
       GoRoute(

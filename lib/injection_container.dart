@@ -11,8 +11,10 @@ import 'core/api/auth_event_bus.dart';
 import 'core/api/dio_consumer.dart';
 import 'core/api/redacting_log_interceptor.dart';
 import 'core/realtime/realtime_hub.dart';
+import 'core/services/location/device_location_service.dart';
 import 'core/services/local_storage/app_secure_storage.dart';
 import 'core/services/local_storage/app_shared_preferences.dart';
+import 'core/services/maps/maps_availability.dart';
 import 'core/utils/values/app_colors.dart';
 import 'features/app_config/app_config_injection.dart';
 import 'features/auth/auth_injection.dart';
@@ -44,6 +46,10 @@ abstract class ServiceLocator {
     _injectSecureStorage();
     _injectEventBus();
     instance.registerLazySingleton<RealtimeHub>(RealtimeHub.new);
+    instance.registerLazySingleton<DeviceLocationService>(
+      GeolocatorDeviceLocationService.new,
+    );
+    instance.registerLazySingleton<MapsAvailability>(MapsAvailability.new);
     _injectAppInterceptors();
     _injectLogInterceptor();
     _injectDioConsumer();
