@@ -118,15 +118,17 @@ class FakeRealtimeRepository implements RealtimeRepository {
 
 class FakePushTokenProvider implements PushTokenProvider {
   String? token = 'device-token';
+  bool permissionGranted = true;
   Object? getTokenError;
   int permissionRequests = 0;
   int deleteCalls = 0;
   final List<String> calls = <String>[];
 
   @override
-  Future<void> requestPermission() async {
+  Future<bool> requestPermission() async {
     permissionRequests++;
     calls.add('requestPermission');
+    return permissionGranted;
   }
 
   @override

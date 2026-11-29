@@ -24,6 +24,10 @@ enum PharmacyRequestStatus {
         _ => unknown,
       };
 
+  /// Still waiting for the pharmacy's first price: what the pharmacist has
+  /// to act on.
+  bool get awaitsPrice => this == submitted;
+
   /// Only these can be (re-)quoted; anything else gets HTTP 422
   /// `pharmacy_request_not_actionable`.
   bool get canQuote => this == submitted || this == quoted;

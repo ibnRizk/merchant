@@ -13,7 +13,10 @@ import 'push_target.dart';
 /// The device side of push notifications, as the data layer needs it.
 abstract class PushTokenProvider {
   /// Shows the OS prompt (iOS, Android 13+) the first time; a no-op after.
-  Future<void> requestPermission();
+  /// Returns whether notifications may be shown. A refusal doesn't stop the
+  /// token from being registered: the merchant can still allow them later in
+  /// the system settings.
+  Future<bool> requestPermission();
 
   /// `null` when push is unavailable (no Firebase config, or iOS without an
   /// APNs token yet — [onTokenRefresh] delivers it later).
@@ -130,9 +133,16 @@ class PushNotificationService implements PushTokenProvider {
   }
 
   @override
-  Future<void> requestPermission() async {
-    if (!_firebaseReady) return;
-    await FirebaseMessaging.instance.requestPermission();
+  Future<bool> requestPermission() async {
+    if (!_firebaseReady) return false;
+    final NotificationSettings settings = await FirebaseMessaging.instance
+        .requestPermission();
+    return switch (settings.authorizationStatus) {
+      AuthorizationStatus.authorized || AuthorizationStatus.provisional => true,
+      AuthorizationStatus.denied ||
+      AuthorizationStatus.deniedPermanently ||
+      AuthorizationStatus.notDetermined => false,
+    };
   }
 
   @override

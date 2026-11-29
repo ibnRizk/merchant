@@ -22,6 +22,11 @@ final class PharmacyRequestsLoaded extends PharmacyRequestsState {
   final PharmacyRefreshFailure? refreshFailure;
 
   const PharmacyRequestsLoaded(this.requests, {this.refreshFailure});
+
+  /// Requests still waiting for the pharmacy's price.
+  int get awaitingPriceCount => requests
+      .where((PharmacyRequest request) => request.status.awaitsPrice)
+      .length;
 }
 
 final class PharmacyRefreshFailure {

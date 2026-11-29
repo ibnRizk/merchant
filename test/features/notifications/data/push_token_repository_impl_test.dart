@@ -34,6 +34,15 @@ void main() {
       });
     });
 
+    test('a refused permission still registers the token', () async {
+      device.permissionGranted = false;
+
+      final Either<Failure, Unit> result = await repository.registerDevice();
+
+      expect(result.isRight(), isTrue);
+      expect(client.calls.single.path, '/vendor/update-fcm-token');
+    });
+
     test('without a token fails as unavailable and calls nothing', () async {
       device.token = null;
 

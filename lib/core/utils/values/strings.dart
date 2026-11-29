@@ -1072,6 +1072,9 @@ abstract class Strings {
   static const String _pharmacyAwaitingPrice = 'pharmacy_awaiting_price';
   static String get pharmacyAwaitingPrice => _pharmacyAwaitingPrice.tr;
 
+  static const String _pharmacyWaitingForPrice = 'pharmacy_waiting_for_price';
+  static String get pharmacyWaitingForPrice => _pharmacyWaitingForPrice.tr;
+
   static const String _pharmacyQuoted = 'pharmacy_quoted';
   static String get pharmacyQuoted => _pharmacyQuoted.tr;
 

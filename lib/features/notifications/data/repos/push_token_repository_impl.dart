@@ -22,7 +22,11 @@ class PushTokenRepositoryImpl implements PushTokenRepository {
   @override
   Future<Either<Failure, Unit>> registerDevice() async {
     final Either<Failure, String?> token = await guardFailure(() async {
-      await _device.requestPermission();
+      if (!await _device.requestPermission()) {
+        // Still register: allowing notifications later in the system
+        // settings then works without another login.
+        Log.w('Notification permission not granted: pushes stay hidden');
+      }
       return _device.getToken();
     });
     return token.fold(Left.new, (String? value) {

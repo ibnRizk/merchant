@@ -202,6 +202,12 @@ abstract class AppRoutes {
                     >()
                     ..refresh(),
             ),
+            // The home pharmacy card's counts. Lazy: only a pharmacy's home
+            // reads it, so other store types never call the endpoint.
+            BlocProvider<PharmacyRequestsCubit>(
+              create: (_) =>
+                  ServiceLocator.instance<PharmacyRequestsCubit>(),
+            ),
             // The session's push token and realtime socket. Closing it (the
             // session leaving home) disconnects the socket.
             BlocProvider<LiveUpdatesCubit>(

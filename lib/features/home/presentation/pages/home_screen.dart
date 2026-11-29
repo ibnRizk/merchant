@@ -7,7 +7,6 @@ import '../../../../config/routes/app_routes.dart';
 import '../../../../core/utils/price_format.dart';
 import '../../../../core/utils/values/app_colors.dart';
 import '../../../../core/utils/values/strings.dart';
-import '../../../../core/widgets/action_card.dart';
 import '../../../../core/widgets/brand_snack_bar.dart';
 import '../../../../core/realtime/realtime_event.dart';
 import '../../../../core/widgets/realtime_listener.dart';
@@ -16,6 +15,8 @@ import '../../../../core/widgets/status_views.dart';
 import '../../../notifications/presentation/cubit/unread_count/unread_count_cubit.dart';
 import '../../../notifications/presentation/widgets/notifications_bell.dart';
 import '../../../profile/presentation/cubit/profile/profile_cubit.dart';
+import '../../../pharmacy/presentation/cubit/requests/pharmacy_requests_cubit.dart';
+import '../../../pharmacy/presentation/widgets/pharmacy_requests_attention_card.dart';
 import '../../domain/entities/dashboard_stats.dart';
 import '../../domain/entities/greeting_period.dart';
 import '../cubit/analytics/analytics_cubit.dart';
@@ -53,6 +54,18 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!dashboard.isClosed) dashboard.refresh();
   }
 
+  static bool _isPharmacy(ProfileState state) =>
+      state is ProfileReady &&
+      (state.profile.store?.category?.isPharmacy ?? false);
+
+  Future<void> _openPharmacyRequests() async {
+    final PharmacyRequestsCubit requests = context
+        .read<PharmacyRequestsCubit>();
+    await context.pushNamed(AppRoutes.pharmacyRequestsName);
+    // Requests were probably priced or declined there.
+    if (!requests.isClosed) requests.refresh();
+  }
+
   Future<void> _openNotifications() async {
     final UnreadCountCubit unread = context.read<UnreadCountCubit>();
     await context.pushNamed(AppRoutes.notificationsName);
@@ -67,6 +80,9 @@ class _HomeScreenState extends State<HomeScreen> {
       context.read<StoreStatusCubit>().load(),
       context.read<DashboardCubit>().refresh(),
       context.read<AnalyticsCubit>().refresh(),
+      // Only a pharmacy's card exists, and only it may call the endpoint.
+      if (_isPharmacy(profile.state))
+        context.read<PharmacyRequestsCubit>().refresh(),
     ]);
   }
 
@@ -152,25 +168,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 28),
                   const AnalyticsSection(),
-                  BlocSelector<ProfileCubit, ProfileState, bool>(
-                    selector: (ProfileState state) =>
-                        state is ProfileReady &&
-                        (state.profile.store?.category?.isPharmacy ?? false),
-                    builder: (BuildContext context, bool isPharmacy) =>
-                        isPharmacy
-                        ? Padding(
-                            padding: const EdgeInsets.only(top: 28),
-                            child: ActionCard(
-                              title: Strings.pharmacyRequestsTitle,
-                              subtitle: Strings.pharmacyShortcutSubtitle,
-                              actionLabel: Strings.view,
-                              onTap: () => context.pushNamed(
-                                AppRoutes.pharmacyRequestsName,
-                              ),
-                            ),
-                          )
-                        : const SizedBox.shrink(),
-                  ),
                 ],
               ),
             ),
@@ -201,6 +198,19 @@ class _HomeScreenState extends State<HomeScreen> {
           onActionTap: () => _openOrders(AppRoutes.newOrdersName),
         ),
         const SizedBox(height: 12),
+        // Prescription requests come first: they wait on the pharmacist, and
+        // used to sit below the analytics where they went unnoticed.
+        BlocSelector<ProfileCubit, ProfileState, bool>(
+          selector: _isPharmacy,
+          builder: (BuildContext context, bool isPharmacy) => isPharmacy
+              ? Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: PharmacyRequestsAttentionCard(
+                    onOpen: _openPharmacyRequests,
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
         switch (state) {
           DashboardLoading() => const SectionLoadingView(height: 120),
           DashboardLoadFailure(:final message) => RetryErrorView(

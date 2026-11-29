@@ -341,6 +341,7 @@
   "pharmacy_request_prefix": "طلب ",
   "no_pharmacy_requests": "لا توجد طلبات وصفات بعد.",
   "pharmacy_awaiting_price": "بانتظار التسعير",
+  "pharmacy_waiting_for_price": "بانتظار تسعيرك",
   "pharmacy_quoted": "تم إرسال السعر",
   "pharmacy_converted": "تم الطلب",
   "prescription_attached": "مرفق وصفة طبية",
