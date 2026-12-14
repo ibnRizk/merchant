@@ -9,6 +9,7 @@ class StoreCategoryModel extends StoreCategory {
     required super.nameAr,
     required super.nameEn,
     super.slug,
+    super.orderingMode,
   });
 
   factory StoreCategoryModel.fromJson(Map<String, dynamic> json) {
@@ -19,6 +20,7 @@ class StoreCategoryModel extends StoreCategory {
       nameAr: text(json['name_ar']),
       nameEn: text(json['name_en']),
       slug: text(json['slug'] ?? json['key'] ?? json['module_type']),
+      orderingMode: StoreOrderingMode.fromApi(text(json['ordering_mode'])),
     );
   }
 

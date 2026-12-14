@@ -26,6 +26,7 @@ import 'features/notifications/notifications_injection.dart';
 import 'features/orders/orders_injection.dart';
 import 'features/pharmacy/pharmacy_injection.dart';
 import 'features/profile/profile_injection.dart';
+import 'features/store_requests/store_requests_injection.dart';
 import 'features/wallet/wallet_injection.dart';
 
 /// Composition root.
@@ -70,6 +71,7 @@ abstract class ServiceLocator {
     await initLaunchFeatureInjection();
     await initWalletFeatureInjection();
     await initPharmacyFeatureInjection();
+    await initStoreRequestsFeatureInjection();
     await initNotificationsFeatureInjection();
     // Register new features here.
   }

@@ -43,9 +43,22 @@ class OrdersRepositoryImpl implements OrdersRepository {
   Future<Either<Failure, MerchantOrder>> getOrder(int orderId) =>
       guardFailure(() => _remote.getOrder(orderId));
 
+  /// An order made from a priced customer request (store or pharmacy) has
+  /// no catalog lines: a 404 here means "none", so the order still shows.
+  /// The order itself is read by [getOrder], which still reports a 404.
   @override
-  Future<Either<Failure, List<OrderLine>>> getOrderLines(int orderId) =>
-      guardFailure(() => _remote.getOrderLines(orderId));
+  Future<Either<Failure, List<OrderLine>>> getOrderLines(int orderId) async {
+    final Either<Failure, List<OrderLine>> result = await guardFailure(
+      () => _remote.getOrderLines(orderId),
+    );
+    return result.fold(
+      (Failure failure) =>
+          failure is ServerFailure && failure.statusCode == StatusCode.notFound
+          ? const Right<Failure, List<OrderLine>>(<OrderLine>[])
+          : Left<Failure, List<OrderLine>>(failure),
+      Right<Failure, List<OrderLine>>.new,
+    );
+  }
 
   @override
   Future<Either<Failure, OrderStatusChange>> sendCommand(

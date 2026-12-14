@@ -1,21 +1,25 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/utils/price_format.dart';
-import '../../../../core/utils/values/app_colors.dart';
-import '../../../../core/utils/values/strings.dart';
+import '../utils/price_format.dart';
+import '../utils/values/app_colors.dart';
+import '../utils/values/strings.dart';
 
-/// Medicines, delivery and the total the customer is asked to pay. A row
-/// whose amount is unknown is left out; nothing renders without a total.
+/// What was priced, delivery and the total the customer is asked to pay,
+/// for a pharmacy or a store request. A row whose amount is unknown is left
+/// out; nothing renders without a total or a fee.
 class QuoteTotals extends StatelessWidget {
   const QuoteTotals({
     super.key,
-    required this.medicines,
+    required this.itemsLabel,
+    required this.items,
     required this.deliveryFee,
     required this.total,
     required this.currency,
   });
 
-  final double? medicines;
+  /// The priced part's label: medicines, or a store's items.
+  final String itemsLabel;
+  final double? items;
   final double? deliveryFee;
   final double? total;
   final String currency;
@@ -38,11 +42,8 @@ class QuoteTotals extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          if (medicines case final double amount)
-            _Row(
-              label: Strings.medicinesAmount,
-              value: formatMoney(amount, currency),
-            ),
+          if (items case final double amount)
+            _Row(label: itemsLabel, value: formatMoney(amount, currency)),
           if (deliveryFee case final double fee)
             _Row(label: Strings.deliveryFee, value: formatMoney(fee, currency)),
           if (customerTotal != null) ...<Widget>[

@@ -69,6 +69,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           AppRoutes.pharmacyRequestName,
           pathParameters: <String, String>{'id': '$requestId'},
         );
+      case StoreRequestPushTarget(:final int requestId):
+        context.pushNamed(
+          AppRoutes.storeRequestName,
+          pathParameters: <String, String>{'id': '$requestId'},
+        );
       case InboxPushTarget():
         // Already in the inbox: the tile shows the whole message.
         break;

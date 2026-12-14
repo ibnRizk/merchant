@@ -17,6 +17,8 @@ import '../../../notifications/presentation/widgets/notifications_bell.dart';
 import '../../../profile/presentation/cubit/profile/profile_cubit.dart';
 import '../../../pharmacy/presentation/cubit/requests/pharmacy_requests_cubit.dart';
 import '../../../pharmacy/presentation/widgets/pharmacy_requests_attention_card.dart';
+import '../../../store_requests/presentation/cubit/requests/store_requests_cubit.dart';
+import '../../../store_requests/presentation/widgets/store_requests_attention_card.dart';
 import '../../domain/entities/dashboard_stats.dart';
 import '../../domain/entities/greeting_period.dart';
 import '../cubit/analytics/analytics_cubit.dart';
@@ -58,6 +60,23 @@ class _HomeScreenState extends State<HomeScreen> {
       state is ProfileReady &&
       (state.profile.store?.category?.isPharmacy ?? false);
 
+  /// A store whose category orders by request (`ordering_mode: request`),
+  /// other than a pharmacy. Its orders still come on `current-orders` once
+  /// a customer accepts a price.
+  static bool _usesStoreRequests(ProfileState state) =>
+      state is ProfileReady &&
+      (state.profile.store?.category?.usesStoreRequests ?? false);
+
+  Future<void> _openStoreRequests() async {
+    final StoreRequestsCubit requests = context.read<StoreRequestsCubit>();
+    final DashboardCubit dashboard = context.read<DashboardCubit>();
+    await context.pushNamed(AppRoutes.storeRequestsName);
+    // Requests were probably priced or declined there, and an accepted one
+    // is now an order.
+    if (!requests.isClosed) requests.refresh();
+    if (!dashboard.isClosed) dashboard.refresh();
+  }
+
   Future<void> _openPharmacyRequests() async {
     final PharmacyRequestsCubit requests = context
         .read<PharmacyRequestsCubit>();
@@ -83,6 +102,8 @@ class _HomeScreenState extends State<HomeScreen> {
       // Only a pharmacy's card exists, and only it may call the endpoint.
       if (_isPharmacy(profile.state))
         context.read<PharmacyRequestsCubit>().refresh(),
+      if (_usesStoreRequests(profile.state))
+        context.read<StoreRequestsCubit>().refresh(),
     ]);
   }
 
@@ -207,6 +228,19 @@ class _HomeScreenState extends State<HomeScreen> {
                   padding: const EdgeInsets.only(bottom: 12),
                   child: PharmacyRequestsAttentionCard(
                     onOpen: _openPharmacyRequests,
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
+        // Customer requests wait on the store's price before they become
+        // orders, so they come first too.
+        BlocSelector<ProfileCubit, ProfileState, bool>(
+          selector: _usesStoreRequests,
+          builder: (BuildContext context, bool usesRequests) => usesRequests
+              ? Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: StoreRequestsAttentionCard(
+                    onOpen: _openStoreRequests,
                   ),
                 )
               : const SizedBox.shrink(),

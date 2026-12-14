@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/utils/values/app_colors.dart';
 import '../../../../core/utils/values/strings.dart';
 import '../../domain/entities/pharmacy_request.dart';
+
+export '../../../../core/utils/request_time.dart';
 
 extension PharmacyRequestStatusDisplay on PharmacyRequestStatus {
   String get label => switch (this) {
@@ -38,7 +39,3 @@ extension PharmacyQuoteErrorDisplay on PharmacyQuoteError {
     PharmacyQuoteError.missingSummary => Strings.quoteSummaryRequired,
   };
 }
-
-/// `12 Mar 2026, 14:20` in [locale].
-String formatRequestTime(DateTime time, String locale) =>
-    '${DateFormat.yMMMd(locale).format(time)}, ${DateFormat.Hm(locale).format(time)}';

@@ -70,6 +70,16 @@ abstract class ApiEndpoints {
   static String pharmacyQuote(int id) => '$pharmacyRequests/$id/quote';
   static String pharmacyReject(int id) => '$pharmacyRequests/$id/reject';
 
+  // --- Store requests (approved stores whose category orders by request) ---
+  static const String storeRequests = '/vendor/store-requests';
+  static String storeRequest(int id) => '$storeRequests/$id';
+
+  /// By the image's own `id`: a position (`/images/0`) answers 404.
+  static String storeRequestImage(int requestId, int imageId) =>
+      '$storeRequests/$requestId/images/$imageId';
+  static String storeRequestPrice(int id) => '$storeRequests/$id/price';
+  static String storeRequestReject(int id) => '$storeRequests/$id/reject';
+
   // --- Orders (approved) ---
   static const String currentOrders = '/vendor/current-orders';
   static const String completedOrders = '/vendor/completed-orders';

@@ -50,6 +50,10 @@ import '../../features/pharmacy/presentation/pages/pharmacy_requests_screen.dart
 import '../../features/profile/presentation/cubit/delete_account/delete_account_cubit.dart';
 import '../../features/profile/presentation/cubit/logout/logout_cubit.dart';
 import '../../features/profile/presentation/cubit/profile/profile_cubit.dart';
+import '../../features/store_requests/presentation/cubit/request/store_request_cubit.dart';
+import '../../features/store_requests/presentation/cubit/requests/store_requests_cubit.dart';
+import '../../features/store_requests/presentation/pages/store_request_screen.dart';
+import '../../features/store_requests/presentation/pages/store_requests_screen.dart';
 import '../../features/wallet/presentation/cubit/wallet_cubit.dart';
 import '../../features/wallet/presentation/pages/wallet_screen.dart';
 import '../../injection_container.dart';
@@ -79,6 +83,8 @@ abstract class AppRoutes {
   static const String pharmacyRequest =
       '/pharmacy-requests/:id';
   static const String notifications = '/notifications';
+  static const String storeRequests = '/store-requests';
+  static const String storeRequest = '/store-requests/:id';
 
   // --- Names (for context.goNamed / context.pushNamed) ---
   static const String splashName = 'splash';
@@ -103,6 +109,8 @@ abstract class AppRoutes {
   static const String pharmacyRequestName =
       'pharmacyRequest';
   static const String notificationsName = 'notifications';
+  static const String storeRequestsName = 'storeRequests';
+  static const String storeRequestName = 'storeRequest';
 
   static final GoRouter router = GoRouter(
     initialLocation: splash,
@@ -207,6 +215,12 @@ abstract class AppRoutes {
             BlocProvider<PharmacyRequestsCubit>(
               create: (_) =>
                   ServiceLocator.instance<PharmacyRequestsCubit>(),
+            ),
+            // The home customer-requests card's counts. Lazy, like the
+            // pharmacy one: only a store that orders by request reads it.
+            BlocProvider<StoreRequestsCubit>(
+              create: (_) =>
+                  ServiceLocator.instance<StoreRequestsCubit>(),
             ),
             // The session's push token and realtime socket. Closing it (the
             // session leaving home) disconnects the socket.
@@ -415,6 +429,32 @@ abstract class AppRoutes {
                   >()
                   ..load(id),
             child: PharmacyRequestScreen(requestId: id),
+          );
+        },
+      ),
+      GoRoute(
+        path: storeRequests,
+        name: storeRequestsName,
+        builder: (_, __) => BlocProvider<StoreRequestsCubit>(
+          create: (_) =>
+              ServiceLocator.instance<StoreRequestsCubit>()..load(),
+          child: const StoreRequestsScreen(),
+        ),
+      ),
+      GoRoute(
+        path: storeRequest,
+        name: storeRequestName,
+        builder: (_, GoRouterState state) {
+          final int? id = int.tryParse(state.pathParameters['id'] ?? '');
+          if (id == null) {
+            return const Scaffold(
+              body: Center(child: Text('Request not found')),
+            );
+          }
+          return BlocProvider<StoreRequestCubit>(
+            create: (_) =>
+                ServiceLocator.instance<StoreRequestCubit>()..load(id),
+            child: StoreRequestScreen(requestId: id),
           );
         },
       ),

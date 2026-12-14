@@ -1282,4 +1282,135 @@ abstract class Strings {
       'cancel_reason_delivery_failed';
   static String get cancelReasonDeliveryFailed =>
       _cancelReasonDeliveryFailed.tr;
+
+  // --- Store requests ---
+  static const String _storeRequestsTitle = 'store_requests_title';
+  static String get storeRequestsTitle => _storeRequestsTitle.tr;
+
+  static const String _storeRequestsAwaitingPrice =
+      'store_requests_awaiting_price';
+  static String get storeRequestsAwaitingPrice =>
+      _storeRequestsAwaitingPrice.tr;
+
+  static const String _storeRequestsOthers = 'store_requests_others';
+  static String get storeRequestsOthers => _storeRequestsOthers.tr;
+
+  static const String _storeRequestsShortcutSubtitle =
+      'store_requests_shortcut_subtitle';
+  static String get storeRequestsShortcutSubtitle =>
+      _storeRequestsShortcutSubtitle.tr;
+
+  static const String _storeRequestsWaitingForPrice =
+      'store_requests_waiting_for_price';
+  static String get storeRequestsWaitingForPrice =>
+      _storeRequestsWaitingForPrice.tr;
+
+  static const String _noStoreRequests = 'no_store_requests';
+  static String get noStoreRequests => _noStoreRequests.tr;
+
+  static const String _storeRequestPending = 'store_request_pending';
+  static String get storeRequestPending => _storeRequestPending.tr;
+
+  static const String _storeRequestQuoted = 'store_request_quoted';
+  static String get storeRequestQuoted => _storeRequestQuoted.tr;
+
+  static const String _storeRequestConverted = 'store_request_converted';
+  static String get storeRequestConverted => _storeRequestConverted.tr;
+
+  static const String _storeRequestDeclined = 'store_request_declined';
+  static String get storeRequestDeclined => _storeRequestDeclined.tr;
+
+  static const String _storeRequestCancelled = 'store_request_cancelled';
+  static String get storeRequestCancelled => _storeRequestCancelled.tr;
+
+  static const String _storeRequestExpired = 'store_request_expired';
+  static String get storeRequestExpired => _storeRequestExpired.tr;
+
+  static const String _storeRequestText = 'store_request_text';
+  static String get storeRequestText => _storeRequestText.tr;
+
+  static const String _storeRequestPhotos = 'store_request_photos';
+  static String get storeRequestPhotos => _storeRequestPhotos.tr;
+
+  static const String _storeRequestPhotosAttached =
+      'store_request_photos_attached';
+  static String get storeRequestPhotosAttached =>
+      _storeRequestPhotosAttached.tr;
+
+  static const String _storeRequestPhotoFailed = 'store_request_photo_failed';
+  static String get storeRequestPhotoFailed => _storeRequestPhotoFailed.tr;
+
+  static const String _deliveryNoteLabel = 'delivery_note_label';
+  static String get deliveryNoteLabel => _deliveryNoteLabel.tr;
+
+  static const String _openInMaps = 'open_in_maps';
+  static String get openInMaps => _openInMaps.tr;
+
+  static const String _itemsAmount = 'items_amount';
+  static String get itemsAmount => _itemsAmount.tr;
+
+  static const String _storeQuoteAmount = 'store_quote_amount';
+  static String get storeQuoteAmount => _storeQuoteAmount.tr;
+
+  static const String _storeQuoteSummary = 'store_quote_summary';
+  static String get storeQuoteSummary => _storeQuoteSummary.tr;
+
+  static const String _storeQuoteSummaryHint = 'store_quote_summary_hint';
+  static String get storeQuoteSummaryHint => _storeQuoteSummaryHint.tr;
+
+  static const String _storeQuoteHint = 'store_quote_hint';
+  static String get storeQuoteHint => _storeQuoteHint.tr;
+
+  static const String _quoteValidMinutes = 'quote_valid_minutes';
+  static String get quoteValidMinutes => _quoteValidMinutes.tr;
+
+  static const String _quoteValidMinutesInvalid =
+      'quote_valid_minutes_invalid';
+  static String get quoteValidMinutesInvalid => _quoteValidMinutesInvalid.tr;
+
+  static const String _quoteExpiresAt = 'quote_expires_at';
+  static String get quoteExpiresAt => _quoteExpiresAt.tr;
+
+  static const String _quoteExpiredHint = 'quote_expired_hint';
+  static String get quoteExpiredHint => _quoteExpiredHint.tr;
+
+  static const String _storeQuoteWaitingForCustomer =
+      'store_quote_waiting_for_customer';
+  static String get storeQuoteWaitingForCustomer =>
+      _storeQuoteWaitingForCustomer.tr;
+
+  static const String _storeRequestNotActionable =
+      'store_request_not_actionable';
+  static String get storeRequestNotActionable =>
+      _storeRequestNotActionable.tr;
+
+  static const String _storeRequestClosed = 'store_request_closed';
+  static String get storeRequestClosed => _storeRequestClosed.tr;
+
+  static const String _storeRequestRejected = 'store_request_rejected';
+  static String get storeRequestRejected => _storeRequestRejected.tr;
+
+  static const String _rejectionReasonLabel = 'rejection_reason_label';
+  static String get rejectionReasonLabel => _rejectionReasonLabel.tr;
+
+  static const String _storeRejectItemsUnavailable =
+      'store_reject_items_unavailable';
+  static String get storeRejectItemsUnavailable =>
+      _storeRejectItemsUnavailable.tr;
+
+  static const String _storeRejectCantDeliver = 'store_reject_cant_deliver';
+  static String get storeRejectCantDeliver => _storeRejectCantDeliver.tr;
+
+  static const String _storeRejectBusy = 'store_reject_busy';
+  static String get storeRejectBusy => _storeRejectBusy.tr;
+
+  static const String _notificationKindStoreRequest =
+      'notification_kind_store_request';
+  static String get notificationKindStoreRequest =>
+      _notificationKindStoreRequest.tr;
+
+  static const String _notificationViewStoreRequest =
+      'notification_view_store_request';
+  static String get notificationViewStoreRequest =>
+      _notificationViewStoreRequest.tr;
 }

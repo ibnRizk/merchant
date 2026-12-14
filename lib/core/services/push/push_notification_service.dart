@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../../utils/log_utils.dart';
+import '../../utils/notification_payload.dart';
 import '../../utils/values/app_colors.dart';
 import 'push_target.dart';
 
@@ -211,11 +212,35 @@ class PushNotificationService implements PushTokenProvider {
     );
     if (title.isNotEmpty || body.isNotEmpty) return (title: title, body: body);
     if (message.data.isEmpty) return null;
+    final NotificationPayload payload = NotificationPayload(message.data);
+    final int? requestId = payload.storeRequestId;
+    final String? line = _storeRequestLine(payload.type);
+    if (line != null) {
+      return (
+        title: 'SSM Merchant',
+        body: requestId == null ? line : '$line · #$requestId',
+      );
+    }
     return (
       title: 'SSM Merchant',
       body: 'لديك تحديث جديد · You have a new update',
     );
   }
+
+  /// The server sends store-request pushes as `data` only, so the app
+  /// writes their text.
+  static String? _storeRequestLine(String type) =>
+      switch (type.trim().toLowerCase()) {
+        'ssm.store_request.submitted' =>
+          'طلب جديد يحتاج إلى تسعير · A new request needs pricing',
+        'ssm.store_request.quote_accepted' =>
+          'العميل وافق على السعر · The customer accepted your price',
+        'ssm.store_request.quote_rejected' =>
+          'العميل رفض السعر · The customer declined your price',
+        'ssm.store_request.cancelled' =>
+          'العميل ألغى الطلب · The customer cancelled the request',
+        _ => null,
+      };
 
   Future<void> _show(RemoteMessage message) async {
     final ({String title, String body})? text = displayTextOf(message);

@@ -36,34 +36,55 @@ class RealtimeEvent {
   /// The pharmacy request the event is about, when the payload names one.
   final int? pharmacyRequestId;
 
+  /// The store request the event is about, when the payload names one.
+  final int? storeRequestId;
+
   const RealtimeEvent(
     this.type, {
     this.orderId,
     this.notificationType = '',
     this.pharmacyRequestId,
+    this.storeRequestId,
   });
 
   static const RealtimeEvent resync = RealtimeEvent(RealtimeEventType.resync);
 
+  /// Store-request events named on the wire after their type
+  /// (`ssm.store_request.submitted`...). They are notifications too.
+  static const String _storeRequestPrefix = 'ssm.store_request.';
+
   /// `null` for events this app doesn't handle (including `pusher:*`).
   static RealtimeEvent? fromWire(String name, Map<String, dynamic>? data) {
     final String bare = name.startsWith('.') ? name.substring(1) : name;
-    for (final RealtimeEventType type in RealtimeEventType.values) {
-      if (type.wireName == bare) {
-        final NotificationPayload payload = NotificationPayload(data);
-        return RealtimeEvent(
+    final NotificationPayload payload = NotificationPayload(data);
+    RealtimeEvent build(RealtimeEventType type, {String? fallbackType}) =>
+        RealtimeEvent(
           type,
           orderId: payload.orderId,
-          notificationType: payload.type,
+          notificationType: payload.type.isNotEmpty
+              ? payload.type
+              : fallbackType ?? '',
           pharmacyRequestId: payload.pharmacyRequestId,
+          storeRequestId: payload.storeRequestId,
         );
-      }
+
+    for (final RealtimeEventType type in RealtimeEventType.values) {
+      if (type.wireName == bare) return build(type);
+    }
+    if (bare.startsWith(_storeRequestPrefix)) {
+      return build(RealtimeEventType.notificationCreated, fallbackType: bare);
     }
     return null;
   }
 
-  /// Orders, the dashboard counts and history may have changed.
-  bool get affectsOrders => type != RealtimeEventType.notificationCreated;
+  /// A customer accepted a price (store or pharmacy): it became an order.
+  bool get _isAcceptedQuote =>
+      notificationType.toLowerCase().endsWith('quote_accepted');
+
+  /// Orders, the dashboard counts and history may have changed. An accepted
+  /// quote arrives as a notification but creates an order.
+  bool get affectsOrders =>
+      type != RealtimeEventType.notificationCreated || _isAcceptedQuote;
 
   /// The inbox and its unread count may have changed. Order events usually
   /// come with a notification, but that one has its own event; a resync
@@ -95,21 +116,46 @@ class RealtimeEvent {
   bool concernsPharmacyRequest(int id) =>
       affectsPharmacy && (pharmacyRequestId == null || pharmacyRequestId == id);
 
+  /// Store requests may have changed: a new one was submitted, or the
+  /// customer accepted, declined or cancelled. Like [affectsPharmacy], a
+  /// notification without a type counts as "maybe", and a new order may be
+  /// an accepted request.
+  bool get affectsStoreRequests => switch (type) {
+    RealtimeEventType.resync || RealtimeEventType.orderCreated => true,
+    RealtimeEventType.notificationCreated =>
+      notificationType.isEmpty ||
+          notificationType.toLowerCase().contains('store_request') ||
+          storeRequestId != null,
+    _ => false,
+  };
+
+  /// True when this event may concern store request [id]. Events without a
+  /// request id count as "maybe".
+  bool concernsStoreRequest(int id) =>
+      affectsStoreRequests && (storeRequestId == null || storeRequestId == id);
+
   @override
   bool operator ==(Object other) =>
       other is RealtimeEvent &&
       other.type == type &&
       other.orderId == orderId &&
       other.notificationType == notificationType &&
-      other.pharmacyRequestId == pharmacyRequestId;
+      other.pharmacyRequestId == pharmacyRequestId &&
+      other.storeRequestId == storeRequestId;
 
   @override
-  int get hashCode =>
-      Object.hash(type, orderId, notificationType, pharmacyRequestId);
+  int get hashCode => Object.hash(
+    type,
+    orderId,
+    notificationType,
+    pharmacyRequestId,
+    storeRequestId,
+  );
 
   @override
   String toString() =>
       'RealtimeEvent($type, orderId: $orderId, '
       'notificationType: $notificationType, '
-      'pharmacyRequestId: $pharmacyRequestId)';
+      'pharmacyRequestId: $pharmacyRequestId, '
+      'storeRequestId: $storeRequestId)';
 }

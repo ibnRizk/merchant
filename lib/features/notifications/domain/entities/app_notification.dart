@@ -11,6 +11,10 @@ enum NotificationKind {
 
   /// `ssm.pharmacy.*`: a customer accepted or rejected a price quote.
   pharmacy,
+
+  /// `ssm.store_request.*`: a new customer request, or the customer's
+  /// answer to a price.
+  storeRequest,
   general,
 }
 
@@ -30,6 +34,9 @@ class AppNotification extends Equatable {
 
   /// Set when the notification is about a pharmacy request.
   final int? pharmacyRequestId;
+
+  /// Set when the notification is about a store request.
+  final int? storeRequestId;
   final bool isRead;
   final DateTime? createdAt;
 
@@ -42,6 +49,7 @@ class AppNotification extends Equatable {
     this.type = '',
     this.orderId,
     this.pharmacyRequestId,
+    this.storeRequestId,
     this.createdAt,
   });
 
@@ -51,6 +59,7 @@ class AppNotification extends Equatable {
     type: type,
     orderId: orderId,
     pharmacyRequestId: pharmacyRequestId,
+    storeRequestId: storeRequestId,
   );
 
   AppNotification copyWith({bool? isRead}) => AppNotification(
@@ -62,6 +71,7 @@ class AppNotification extends Equatable {
     isRead: isRead ?? this.isRead,
     orderId: orderId,
     pharmacyRequestId: pharmacyRequestId,
+    storeRequestId: storeRequestId,
     createdAt: createdAt,
   );
 
@@ -74,6 +84,7 @@ class AppNotification extends Equatable {
     type,
     orderId,
     pharmacyRequestId,
+    storeRequestId,
     isRead,
     createdAt,
   ];

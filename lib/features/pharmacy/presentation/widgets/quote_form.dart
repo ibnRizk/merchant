@@ -4,9 +4,9 @@ import '../../../../core/utils/price_format.dart';
 import '../../../../core/utils/values/strings.dart';
 import '../../../../core/widgets/app_form_field.dart';
 import '../../../../core/widgets/primary_button.dart';
+import '../../../../core/widgets/quote_totals.dart';
 import '../../domain/entities/pharmacy_request.dart';
 import '../utils/pharmacy_display.dart';
-import 'quote_totals.dart';
 
 /// Amount, summary and note for a price quote, prefilled from the last
 /// quote when re-pricing. Calls [onSubmit] with a valid quote.
@@ -90,7 +90,8 @@ class _QuoteFormState extends State<QuoteForm> {
                 final double? amount = parsePrice(value.text);
                 final bool valid = amount != null && amount > 0;
                 return QuoteTotals(
-                  medicines: valid ? amount : null,
+                  itemsLabel: Strings.medicinesAmount,
+                  items: valid ? amount : null,
                   deliveryFee: fee,
                   total: valid ? amount + fee : null,
                   currency: widget.currency,

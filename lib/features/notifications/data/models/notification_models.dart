@@ -17,6 +17,7 @@ class AppNotificationModel extends AppNotification {
     super.type,
     super.orderId,
     super.pharmacyRequestId,
+    super.storeRequestId,
     super.createdAt,
   });
 
@@ -36,16 +37,21 @@ class AppNotificationModel extends AppNotification {
     }
 
     final String type = pick(const <String>['event', 'type', 'kind']);
-    // Ids may sit at any depth (`data`, `data.payload`...).
+    // Ids may sit at any depth (`data`, `data.payload`...); the entity is
+    // `entity: {type, id}`.
     final NotificationPayload payload = NotificationPayload(json);
+    final int? storeRequestId = payload.storeRequestId;
     return AppNotificationModel(
       id: id,
       title: pick(const <String>['title', 'subject']),
       body: pick(const <String>['body', 'message', 'description']),
-      kind: kindOf(type),
+      kind: storeRequestId != null && !type.toLowerCase().contains('pharmacy')
+          ? NotificationKind.storeRequest
+          : kindOf(type),
       type: type,
       orderId: payload.orderId,
       pharmacyRequestId: payload.pharmacyRequestId,
+      storeRequestId: storeRequestId,
       // `is_read` per the API; `read_at` is the Laravel fallback.
       isRead: json.containsKey('is_read')
           ? isTruthy(json['is_read'])
@@ -60,6 +66,8 @@ class AppNotificationModel extends AppNotification {
     final String t = type.toLowerCase();
     // First: a pharmacy event may also mention its order.
     if (t.contains('pharmacy')) return NotificationKind.pharmacy;
+    // Before "order": its events don't mention one, but stay specific.
+    if (t.contains('store_request')) return NotificationKind.storeRequest;
     if (t.contains('driver') || t.contains('dispatch')) {
       return NotificationKind.delivery;
     }

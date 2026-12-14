@@ -11,6 +11,7 @@ import '../../../../core/utils/values/app_colors.dart';
 import '../../../../core/utils/values/strings.dart';
 import '../../../../core/widgets/back_title_bar.dart';
 import '../../../../core/widgets/brand_snack_bar.dart';
+import '../../../../core/widgets/quote_totals.dart';
 import '../../../../core/widgets/realtime_listener.dart';
 import '../../../../core/widgets/status_pill.dart';
 import '../../../../core/widgets/status_views.dart';
@@ -21,7 +22,6 @@ import '../cubit/request/pharmacy_request_cubit.dart';
 import '../utils/pharmacy_display.dart';
 import '../widgets/prescription_view.dart';
 import '../widgets/quote_form.dart';
-import '../widgets/quote_totals.dart';
 import '../widgets/reject_request_sheet.dart';
 
 /// One prescription request: the customer's note and prescription, the
@@ -253,7 +253,8 @@ class _RequestBody extends StatelessWidget {
                   Text(quote.note.bidiIsolated, style: muted),
                 const SizedBox(height: 12),
                 QuoteTotals(
-                  medicines: quote.amount,
+                  itemsLabel: Strings.medicinesAmount,
+                  items: quote.amount,
                   deliveryFee: request.deliveryFee,
                   total: request.customerTotal,
                   currency: currency,

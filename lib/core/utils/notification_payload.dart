@@ -20,12 +20,21 @@ class NotificationPayload {
   /// Any `ssm.pharmacy.*` event.
   bool get isPharmacy => type.toLowerCase().contains('pharmacy');
 
-  /// What `entity_id` points at (`order`, `pharmacy_request`...), lowercased;
-  /// `''` when the payload has no `entity_type`.
-  String get entityType =>
-      _text(const <String>['entity_type', 'entityType']).toLowerCase();
+  /// Any `ssm.store_request.*` event.
+  bool get isStoreRequest => type.toLowerCase().contains('store_request');
 
-  int? get _entityId => _id(const <String>['entity_id', 'entityId']);
+  /// What the entity id points at (`order`, `pharmacy_request`,
+  /// `store_request`...), lowercased; `''` when the payload names none.
+  /// Push and realtime send `entity_type`; the inbox sends `entity.type`.
+  String get entityType {
+    final String flat = _text(const <String>['entity_type', 'entityType']);
+    return (flat.isNotEmpty ? flat : _nestedText('entity', 'type'))
+        .toLowerCase();
+  }
+
+  /// `entity_id` (a string in push data), else the inbox's `entity.id`.
+  int? get _entityId =>
+      _id(const <String>['entity_id', 'entityId']) ?? _nestedId('entity');
 
   int? get orderId =>
       _id(const <String>['order_id', 'orderId']) ??
@@ -40,6 +49,15 @@ class NotificationPayload {
       _nestedId('pharmacy_request') ??
       (entityType.contains('pharmacy') ? _entityId : null) ??
       (isPharmacy ? _id(const <String>['request_id', 'requestId']) : null);
+
+  /// The store request the notification is about. As with
+  /// [pharmacyRequestId], a bare `request_id` is only trusted on a
+  /// store-request notification.
+  int? get storeRequestId =>
+      _id(const <String>['store_request_id', 'storeRequestId']) ??
+      _nestedId('store_request') ??
+      (entityType == 'store_request' ? _entityId : null) ??
+      (isStoreRequest ? _id(const <String>['request_id', 'requestId']) : null);
 
   String _text(List<String> keys) {
     for (final Map<String, dynamic> layer in _layers) {
@@ -69,6 +87,15 @@ class NotificationPayload {
       if (id > 0) return id;
     }
     return null;
+  }
+
+  /// `{key: {field}}`, e.g. `{entity: {type: 'order'}}`.
+  String _nestedText(String key, String field) {
+    for (final Map<String, dynamic> layer in _layers) {
+      final String value = jsonText(_mapOf(layer[key])?[field]);
+      if (value.isNotEmpty) return value;
+    }
+    return '';
   }
 
   static List<Map<String, dynamic>> _layersOf(

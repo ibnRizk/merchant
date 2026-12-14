@@ -143,4 +143,25 @@ void main() {
       ),
     );
   });
+
+  group('order lines', () {
+    test('a 404 means no catalog lines (an order from a request)', () async {
+      client.error = const ServerException(message: 'Not found', statusCode: 404);
+
+      final result = await repository.getOrderLines(5);
+
+      expect(result.getOrElse(() => throw StateError('failed')), isEmpty);
+    });
+
+    test('any other failure is still reported', () async {
+      client.error = const InternetConnectionException(message: 'offline');
+
+      final result = await repository.getOrderLines(5);
+
+      expect(
+        result.fold((Failure f) => f, (_) => null),
+        const NetworkFailure(message: 'offline'),
+      );
+    });
+  });
 }

@@ -13,6 +13,7 @@ extension NotificationKindDisplay on NotificationKind {
     NotificationKind.delivery => Icons.delivery_dining_rounded,
     NotificationKind.wallet => Icons.account_balance_wallet_rounded,
     NotificationKind.pharmacy => Icons.local_pharmacy_rounded,
+    NotificationKind.storeRequest => Icons.shopping_basket_rounded,
     NotificationKind.general => Icons.notifications_rounded,
   };
 
@@ -23,6 +24,7 @@ extension NotificationKindDisplay on NotificationKind {
     NotificationKind.delivery => Strings.notificationKindDelivery,
     NotificationKind.wallet => Strings.notificationKindWallet,
     NotificationKind.pharmacy => Strings.notificationKindPharmacy,
+    NotificationKind.storeRequest => Strings.notificationKindStoreRequest,
     NotificationKind.general => Strings.notificationKindGeneral,
   };
 
@@ -42,6 +44,7 @@ extension NotificationKindDisplay on NotificationKind {
       colors.success.withValues(alpha: 0.12),
       colors.success,
     ),
+    NotificationKind.storeRequest => (colors.primaryLight, colors.primary),
     NotificationKind.general => (colors.border, colors.textSecondary),
   };
 }
@@ -51,6 +54,7 @@ extension NotificationTargetDisplay on PushTarget {
   String? get linkLabel => switch (this) {
     OrderPushTarget() => Strings.notificationViewOrder,
     PharmacyRequestPushTarget() => Strings.notificationViewPharmacyRequest,
+    StoreRequestPushTarget() => Strings.notificationViewStoreRequest,
     InboxPushTarget() => null,
   };
 }

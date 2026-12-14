@@ -12,10 +12,13 @@ sealed class PushTarget {
       type: payload.type,
       orderId: payload.orderId,
       pharmacyRequestId: payload.pharmacyRequestId,
+      storeRequestId: payload.storeRequestId,
     );
   }
 
   /// The one rule for both push taps and inbox taps:
+  /// * a store-request notification opens its request (once accepted, the
+  ///   request screen links to the order it became);
   /// * an accepted pharmacy quote opens the order it became, when known;
   /// * any other pharmacy notification opens its request;
   /// * an order id opens that order (the merchant tapped to act on it);
@@ -24,7 +27,9 @@ sealed class PushTarget {
     required String type,
     int? orderId,
     int? pharmacyRequestId,
+    int? storeRequestId,
   }) {
+    if (storeRequestId != null) return StoreRequestPushTarget(storeRequestId);
     final String event = type.trim().toLowerCase();
     final bool isPharmacy =
         event.contains('pharmacy') || pharmacyRequestId != null;
@@ -65,6 +70,22 @@ final class PharmacyRequestPushTarget extends PushTarget {
 
   @override
   int get hashCode => Object.hash(PharmacyRequestPushTarget, requestId);
+}
+
+final class StoreRequestPushTarget extends PushTarget {
+  final int requestId;
+
+  const StoreRequestPushTarget(this.requestId);
+
+  @override
+  bool operator ==(Object other) =>
+      other is StoreRequestPushTarget && other.requestId == requestId;
+
+  @override
+  int get hashCode => Object.hash(StoreRequestPushTarget, requestId);
+
+  @override
+  String toString() => 'StoreRequestPushTarget($requestId)';
 }
 
 final class InboxPushTarget extends PushTarget {
