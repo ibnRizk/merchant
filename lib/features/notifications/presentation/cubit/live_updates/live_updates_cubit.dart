@@ -22,13 +22,22 @@ export 'live_updates_state.dart';
 class LiveUpdatesCubit extends Cubit<LiveUpdatesState> {
   final PushTokenRepository _pushTokens;
   final RealtimeRepository _realtime;
+  final List<Duration> _retryDelays;
   StreamSubscription<String>? _tokenRefreshes;
+
+  static const List<Duration> defaultRetryDelays = <Duration>[
+    Duration(seconds: 15),
+    Duration(seconds: 60),
+    Duration(minutes: 5),
+  ];
 
   LiveUpdatesCubit({
     required PushTokenRepository pushTokens,
     required RealtimeRepository realtime,
+    List<Duration> retryDelays = defaultRetryDelays,
   }) : _pushTokens = pushTokens,
        _realtime = realtime,
+       _retryDelays = retryDelays,
        super(const LiveUpdatesState());
 
   Future<void> start() async {
@@ -54,6 +63,30 @@ class LiveUpdatesCubit extends Cubit<LiveUpdatesState> {
         realtimeConnected: realtime.isRight(),
       ),
     );
+    if (_shouldRetry(push)) unawaited(_retryRegistration());
+  }
+
+  /// A failed registration (offline at launch, a server hiccup) would leave
+  /// this device without pushes for the whole session, so it is retried.
+  /// "Not configured" is final and not retried.
+  bool _shouldRetry(Either<Failure, Unit> result) => result.fold(
+    (Failure failure) => failure is! PushUnavailableFailure,
+    (_) => false,
+  );
+
+  Future<void> _retryRegistration() async {
+    for (final Duration delay in _retryDelays) {
+      await Future<void>.delayed(delay);
+      if (isClosed) return;
+      final Either<Failure, Unit> result = await _pushTokens.registerDevice();
+      if (isClosed) return;
+      _report('FCM token registration retry', result);
+      if (result.isRight()) {
+        emit(state.copyWith(pushRegistered: true));
+        return;
+      }
+      if (!_shouldRetry(result)) return;
+    }
   }
 
   /// Neither channel is essential (screens still poll), so failures are

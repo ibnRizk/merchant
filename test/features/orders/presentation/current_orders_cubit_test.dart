@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../orders_fakes.dart';
 
 void main() {
+  unknownStatusTests();
   late FakeOrdersRepository repository;
   late CurrentOrdersCubit cubit;
 
@@ -287,5 +288,19 @@ void main() {
 
       expect(repository.commands, isEmpty);
     });
+  });
+}
+
+void unknownStatusTests() {
+  test('an order with an unfamiliar status stays on the active list', () {
+    final CurrentOrdersLoaded state = CurrentOrdersLoaded(
+      orders: const <MerchantOrder>[
+        MerchantOrder(id: 1, status: OrderStatus.unknown, amount: 10),
+        MerchantOrder(id: 2, status: OrderStatus.pendingMerchant, amount: 10),
+      ],
+    );
+
+    expect(state.newOrders.map((MerchantOrder o) => o.id), <int>[2]);
+    expect(state.activeOrders.map((MerchantOrder o) => o.id), <int>[1]);
   });
 }

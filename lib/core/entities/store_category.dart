@@ -22,10 +22,16 @@ class StoreCategory extends Equatable {
   });
 
   /// Pharmacies also handle prescription requests. Matched on the slug,
-  /// or the English name when there is none.
+  /// else the English name, else the Arabic one (a category sent with only
+  /// Arabic text must not hide the prescription requests).
   bool get isPharmacy {
-    final String key = (slug.isNotEmpty ? slug : nameEn).toLowerCase();
-    return key.contains('pharmac');
+    final String key = (slug.isNotEmpty
+            ? slug
+            : nameEn.isNotEmpty
+            ? nameEn
+            : '$nameAr $name')
+        .toLowerCase();
+    return key.contains('pharmac') || key.contains('صيدل');
   }
 
   /// Name for [languageCode] (`ar`/`en`), so a language switch doesn't need

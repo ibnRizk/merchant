@@ -20,8 +20,17 @@ class NotificationPayload {
   /// Any `ssm.pharmacy.*` event.
   bool get isPharmacy => type.toLowerCase().contains('pharmacy');
 
+  /// What `entity_id` points at (`order`, `pharmacy_request`...), lowercased;
+  /// `''` when the payload has no `entity_type`.
+  String get entityType =>
+      _text(const <String>['entity_type', 'entityType']).toLowerCase();
+
+  int? get _entityId => _id(const <String>['entity_id', 'entityId']);
+
   int? get orderId =>
-      _id(const <String>['order_id', 'orderId']) ?? _nestedId('order');
+      _id(const <String>['order_id', 'orderId']) ??
+      _nestedId('order') ??
+      (entityType == 'order' ? _entityId : null);
 
   /// The pharmacy request the notification is about. A bare `request_id` is
   /// only trusted on a pharmacy notification, where it can mean nothing
@@ -29,6 +38,7 @@ class NotificationPayload {
   int? get pharmacyRequestId =>
       _id(const <String>['pharmacy_request_id', 'pharmacyRequestId']) ??
       _nestedId('pharmacy_request') ??
+      (entityType.contains('pharmacy') ? _entityId : null) ??
       (isPharmacy ? _id(const <String>['request_id', 'requestId']) : null);
 
   String _text(List<String> keys) {

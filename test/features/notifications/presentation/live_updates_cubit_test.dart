@@ -72,4 +72,62 @@ void main() {
     expect(realtime.disconnectCalls, 1);
     expect(pushTokens.registeredTokens, isEmpty);
   });
+
+  group('failed token registration', () {
+    test('is retried and recovers', () async {
+      pushTokens.registerResult = const Left<Failure, Unit>(
+        NetworkFailure(message: 'offline'),
+      );
+      final LiveUpdatesCubit retrying = LiveUpdatesCubit(
+        pushTokens: pushTokens,
+        realtime: realtime,
+        retryDelays: const <Duration>[Duration.zero, Duration.zero],
+      );
+      addTearDown(retrying.close);
+
+      await retrying.start();
+      expect(retrying.state.pushRegistered, isFalse);
+
+      pushTokens.registerResult = const Right<Failure, Unit>(unit);
+      await pumpEventQueue();
+
+      expect(retrying.state.pushRegistered, isTrue);
+      expect(pushTokens.registerDeviceCalls, 2);
+    });
+
+    test('gives up after the last retry', () async {
+      pushTokens.registerResult = const Left<Failure, Unit>(
+        NetworkFailure(message: 'offline'),
+      );
+      final LiveUpdatesCubit retrying = LiveUpdatesCubit(
+        pushTokens: pushTokens,
+        realtime: realtime,
+        retryDelays: const <Duration>[Duration.zero, Duration.zero],
+      );
+      addTearDown(retrying.close);
+
+      await retrying.start();
+      await pumpEventQueue();
+
+      expect(pushTokens.registerDeviceCalls, 3);
+      expect(retrying.state.pushRegistered, isFalse);
+    });
+
+    test('"not configured" is not retried', () async {
+      pushTokens.registerResult = const Left<Failure, Unit>(
+        PushUnavailableFailure(),
+      );
+      final LiveUpdatesCubit retrying = LiveUpdatesCubit(
+        pushTokens: pushTokens,
+        realtime: realtime,
+        retryDelays: const <Duration>[Duration.zero],
+      );
+      addTearDown(retrying.close);
+
+      await retrying.start();
+      await pumpEventQueue();
+
+      expect(pushTokens.registerDeviceCalls, 1);
+    });
+  });
 }

@@ -195,7 +195,12 @@ class PushNotificationService implements PushTokenProvider {
         ?.createNotificationChannel(_channel);
   }
 
-  Future<void> _show(RemoteMessage message) async {
+  /// What to show for [message]: its own title and body, else (a "minimal"
+  /// data push that names only the event) a generic line, so a new order is
+  /// never dropped silently. `null` only for a message with nothing at all.
+  /// Plain bilingual text: the background isolate has no localizations.
+  @visibleForTesting
+  static ({String title, String body})? displayTextOf(RemoteMessage message) {
     final String title = _textOf(
       message.notification?.title,
       message.data['title'],
@@ -204,7 +209,19 @@ class PushNotificationService implements PushTokenProvider {
       message.notification?.body,
       message.data['body'],
     );
-    if (title.isEmpty && body.isEmpty) return;
+    if (title.isNotEmpty || body.isNotEmpty) return (title: title, body: body);
+    if (message.data.isEmpty) return null;
+    return (
+      title: 'SSM Merchant',
+      body: 'لديك تحديث جديد · You have a new update',
+    );
+  }
+
+  Future<void> _show(RemoteMessage message) async {
+    final ({String title, String body})? text = displayTextOf(message);
+    if (text == null) return;
+    final String title = text.title;
+    final String body = text.body;
 
     await _local.show(
       // Stable per message, so a redelivery replaces rather than stacks.

@@ -1,4 +1,5 @@
 import '../../../domain/entities/merchant_order.dart';
+import '../../../domain/entities/order_status.dart';
 import '../order_notice.dart';
 
 sealed class CurrentOrdersState {
@@ -36,10 +37,12 @@ final class CurrentOrdersLoaded extends CurrentOrdersState {
       if (order.status.isNew) order,
   ];
 
-  /// Accepted and still in progress.
+  /// Accepted and still in progress. `/current-orders` only lists open
+  /// orders, so one with a status this app doesn't know yet stays visible
+  /// here rather than vanishing from both lists.
   late final List<MerchantOrder> activeOrders = <MerchantOrder>[
     for (final MerchantOrder order in orders)
-      if (order.status.isActive) order,
+      if (order.status.isActive || order.status == OrderStatus.unknown) order,
   ];
 
   /// [notice] is not carried over.
