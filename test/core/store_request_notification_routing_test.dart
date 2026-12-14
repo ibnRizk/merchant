@@ -172,7 +172,10 @@ void main() {
     test('an event named after a store-request type is understood', () {
       final RealtimeEvent? event = RealtimeEvent.fromWire(
         '.ssm.store_request.submitted',
-        const <String, dynamic>{'entity_type': 'store_request', 'entity_id': '9'},
+        const <String, dynamic>{
+          'entity_type': 'store_request',
+          'entity_id': '9',
+        },
       );
 
       expect(event?.notificationType, 'ssm.store_request.submitted');
@@ -194,8 +197,10 @@ void main() {
     test('a resync and a new order may concern any request', () {
       expect(RealtimeEvent.resync.concernsStoreRequest(6), isTrue);
       expect(
-        RealtimeEvent.fromWire('ssm.order.created', null)!
-            .concernsStoreRequest(6),
+        RealtimeEvent.fromWire(
+          'ssm.order.created',
+          null,
+        )!.concernsStoreRequest(6),
         isTrue,
       );
     });

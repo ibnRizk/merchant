@@ -238,6 +238,8 @@ void main() {
   }
 
   group('home attention card', () {
+    setUp(() => appLocalizations.load(locale: const Locale('en')));
+
     // The card animates and polls, so it is pumped, never settled.
     Future<void> pumpCard(
       WidgetTester tester,
@@ -264,7 +266,6 @@ void main() {
     testWidgets('counts the requests waiting for a price', (
       WidgetTester tester,
     ) async {
-      await appLocalizations.load(locale: const Locale('en'));
       final StoreRequestsCubit cubit = StoreRequestsCubit(
         repository: FakeStoreRequestsRepository(),
       );
@@ -285,7 +286,6 @@ void main() {
     testWidgets('stays tappable after a failed load', (
       WidgetTester tester,
     ) async {
-      await appLocalizations.load(locale: const Locale('en'));
       final FakeStoreRequestsRepository repository =
           FakeStoreRequestsRepository();
       repository.pages[1] = const Left(NetworkFailure(message: 'offline'));

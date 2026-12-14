@@ -20,7 +20,10 @@ void main() {
     });
 
     test('an unknown status reads as unknown', () {
-      expect(StoreRequestStatus.fromApi('archived'), StoreRequestStatus.unknown);
+      expect(
+        StoreRequestStatus.fromApi('archived'),
+        StoreRequestStatus.unknown,
+      );
       expect(StoreRequestStatus.fromApi(null), StoreRequestStatus.unknown);
     });
   });

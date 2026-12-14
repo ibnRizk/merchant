@@ -41,11 +41,13 @@ StoreRequestsPage aPage(
 class FakeStoreRequestsRepository implements StoreRequestsRepository {
   final Map<int, Either<Failure, StoreRequestsPage>> pages =
       <int, Either<Failure, StoreRequestsPage>>{
-        1: Right(aPage(<StoreRequest>[
-          aStoreRequest(9),
-          aStoreRequest(7),
-          aStoreRequest(6, status: StoreRequestStatus.quoted),
-        ])),
+        1: Right(
+          aPage(<StoreRequest>[
+            aStoreRequest(9),
+            aStoreRequest(7),
+            aStoreRequest(6, status: StoreRequestStatus.quoted),
+          ]),
+        ),
       };
   Either<Failure, StoreRequest> requestResult = Right(aStoreRequest(9));
   Either<Failure, Unit> quoteResult = const Right(unit);
@@ -82,8 +84,7 @@ class FakeStoreRequestsRepository implements StoreRequestsRepository {
     StoreRequestImage image,
   ) async {
     imageCalls.add(image.key);
-    return imageResults[image.key] ??
-        Right(Uint8List.fromList(<int>[1, 2, 3]));
+    return imageResults[image.key] ?? Right(Uint8List.fromList(<int>[1, 2, 3]));
   }
 
   @override

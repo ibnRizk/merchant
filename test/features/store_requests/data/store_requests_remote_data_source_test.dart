@@ -119,7 +119,10 @@ void main() {
         'store_requests': <dynamic>[_listItem()],
       };
 
-      expect((await dataSource.getRequests(page: 1, limit: 15)).hasMore, isTrue);
+      expect(
+        (await dataSource.getRequests(page: 1, limit: 15)).hasMore,
+        isTrue,
+      );
     });
   });
 
@@ -323,25 +326,31 @@ void main() {
       expect(updated.quoteExpiresAt, DateTime(2026, 12, 14, 11));
     });
 
-    test('422 store_request_quote_not_actionable is a ConflictFailure', () async {
-      client.error = const ServerException(
-        message: 'The request was cancelled.',
-        statusCode: 422,
-        code: 'store_request_quote_not_actionable',
-      );
+    test(
+      '422 store_request_quote_not_actionable is a ConflictFailure',
+      () async {
+        client.error = const ServerException(
+          message: 'The request was cancelled.',
+          statusCode: 422,
+          code: 'store_request_quote_not_actionable',
+        );
 
-      final result = await repository.sendQuote(aStoreRequest(9), aStoreQuote);
+        final result = await repository.sendQuote(
+          aStoreRequest(9),
+          aStoreQuote,
+        );
 
-      expect(
-        result,
-        const Left<Failure, StoreRequest>(
-          ConflictFailure(
-            message: 'The request was cancelled.',
-            code: 'store_request_quote_not_actionable',
+        expect(
+          result,
+          const Left<Failure, StoreRequest>(
+            ConflictFailure(
+              message: 'The request was cancelled.',
+              code: 'store_request_quote_not_actionable',
+            ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
 
     test('another 422 stays a validation error', () async {
       client.error = const ServerException(

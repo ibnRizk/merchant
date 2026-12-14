@@ -219,14 +219,13 @@ class StoreRequest extends Equatable {
   /// This request after the server accepted [quote] at [at]. The old total
   /// belonged to the old price, so it is dropped and [customerTotal]
   /// recomputes it.
-  StoreRequest quoted(StoreRequestQuote quote, {required DateTime at}) =>
-      _copy(
-        status: StoreRequestStatus.quoted,
-        quote: quote,
-        totalAmount: null,
-        quotedAt: at,
-        quoteExpiresAt: at.add(Duration(minutes: quote.validMinutes)),
-      );
+  StoreRequest quoted(StoreRequestQuote quote, {required DateTime at}) => _copy(
+    status: StoreRequestStatus.quoted,
+    quote: quote,
+    totalAmount: null,
+    quotedAt: at,
+    quoteExpiresAt: at.add(Duration(minutes: quote.validMinutes)),
+  );
 
   /// This request after the server accepted the store's rejection.
   StoreRequest rejected({String reason = ''}) => _copy(

@@ -27,10 +27,8 @@ extension StoreRequestStatusDisplay on StoreRequestStatus {
     StoreRequestStatus.rejected ||
     StoreRequestStatus.declined ||
     StoreRequestStatus.cancelled => (colors.errorContainer, colors.error),
-    StoreRequestStatus.expired || StoreRequestStatus.unknown => (
-      colors.border,
-      colors.textSecondary,
-    ),
+    StoreRequestStatus.expired ||
+    StoreRequestStatus.unknown => (colors.border, colors.textSecondary),
   };
 }
 

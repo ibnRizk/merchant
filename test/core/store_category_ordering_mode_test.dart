@@ -24,8 +24,14 @@ void main() {
   });
 
   test('a missing or unknown mode is unknown', () {
-    expect(_category('Restaurant', null).orderingMode, StoreOrderingMode.unknown);
-    expect(_category('Restaurant', 'menu').orderingMode, StoreOrderingMode.unknown);
+    expect(
+      _category('Restaurant', null).orderingMode,
+      StoreOrderingMode.unknown,
+    );
+    expect(
+      _category('Restaurant', 'menu').orderingMode,
+      StoreOrderingMode.unknown,
+    );
   });
 
   test('a request-mode store that is not a pharmacy uses store requests', () {

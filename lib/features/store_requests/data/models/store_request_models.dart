@@ -140,8 +140,9 @@ extension StoreRequestQuoteBody on StoreRequestQuote {
 }
 
 /// `POST /vendor/store-requests/{id}/reject`: `reason` is optional.
-Map<String, dynamic> storeRequestRejectBody(String reason) =>
-    <String, dynamic>{if (reason.trim().isNotEmpty) 'reason': reason.trim()};
+Map<String, dynamic> storeRequestRejectBody(String reason) => <String, dynamic>{
+  if (reason.trim().isNotEmpty) 'reason': reason.trim(),
+};
 
 /// The path to fetch [image] of request [requestId] through the API client
 /// (which adds the merchant's headers), or `null` when it can't be fetched.

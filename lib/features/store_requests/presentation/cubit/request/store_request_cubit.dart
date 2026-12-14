@@ -61,8 +61,7 @@ class StoreRequestCubit extends Cubit<StoreRequestState> {
       image,
       result.fold(
         (_) => RequestImageLoad.failed,
-        (Uint8List bytes) =>
-            RequestImageLoad(RequestImageStatus.loaded, bytes),
+        (Uint8List bytes) => RequestImageLoad(RequestImageStatus.loaded, bytes),
       ),
     );
   }
@@ -148,10 +147,7 @@ class StoreRequestCubit extends Cubit<StoreRequestState> {
     if (current is! StoreRequestLoaded) return;
     emit(
       current.copyWith(
-        images: <String, RequestImageLoad>{
-          ...current.images,
-          image.key: load,
-        },
+        images: <String, RequestImageLoad>{...current.images, image.key: load},
         notice: null,
       ),
     );

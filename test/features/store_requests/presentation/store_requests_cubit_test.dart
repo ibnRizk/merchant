@@ -11,8 +11,9 @@ void main() {
   late StoreRequestsCubit cubit;
 
   StoreRequestsLoaded loaded() => cubit.state as StoreRequestsLoaded;
-  List<int> ids(List<StoreRequest> requests) =>
-      <int>[for (final StoreRequest r in requests) r.id];
+  List<int> ids(List<StoreRequest> requests) => <int>[
+    for (final StoreRequest r in requests) r.id,
+  ];
 
   setUp(() {
     repository = FakeStoreRequestsRepository();
@@ -61,7 +62,10 @@ void main() {
   group('load more', () {
     setUp(() {
       repository.pages[1] = Right(
-        aPage(<StoreRequest>[aStoreRequest(9), aStoreRequest(8)], totalSize: 20),
+        aPage(<StoreRequest>[
+          aStoreRequest(9),
+          aStoreRequest(8),
+        ], totalSize: 20),
       );
     });
 

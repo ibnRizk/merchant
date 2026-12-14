@@ -48,7 +48,9 @@ void main() {
         ..requestResult = Right(
           aStoreRequest(9, images: const <StoreRequestImage>[_photo5]),
         )
-        ..imageResults[_photo5.key] = const Left(ServerFailure(statusCode: 404));
+        ..imageResults[_photo5.key] = const Left(
+          ServerFailure(statusCode: 404),
+        );
 
       await cubit.load(9);
       await settle();
