@@ -7,6 +7,9 @@ import 'json_values.dart';
 /// or a realtime event. Each field is looked up at the top level first,
 /// then inside `data` and `payload` (two levels deep).
 class NotificationPayload {
+  /// The type of a notification about a new chat message from the customer.
+  static const String orderMessageType = 'ssm.order.message';
+
   /// Lookup order: the outer map wins over what it wraps.
   final List<Map<String, dynamic>> _layers;
 

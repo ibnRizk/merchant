@@ -10,6 +10,7 @@ import '../../../../core/widgets/app_dropdown_field.dart';
 import '../../../../core/widgets/app_form_field.dart';
 import '../../../../core/widgets/brand_back_button.dart';
 import '../../../../core/widgets/brand_snack_bar.dart';
+import '../../../../core/widgets/confirm_dialog.dart';
 import '../../../../core/widgets/field_notice.dart';
 import '../../../../core/widgets/image_picker_field.dart';
 import '../../../../core/widgets/labeled_field.dart';
@@ -20,7 +21,9 @@ import '../../domain/entities/catalog_metadata.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/params/product_params.dart';
 import '../cubit/product_form/product_form_cubit.dart';
+import '../utils/offer_display.dart';
 import '../widgets/availability_toggle_row.dart';
+import '../widgets/offer_section.dart';
 
 /// Add or edit a product. [initialProduct] (from the list) prefills the
 /// form while the full product and the catalog metadata load; `null` means
@@ -39,6 +42,12 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _priceController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
+  final OfferFields _offer = OfferFields();
+
+  /// Set when part of the form is already on the server (the offer was
+  /// deleted, or refused after the rest was saved): leaving without another
+  /// save must still tell the list.
+  Product? _partlySaved;
 
   int? _categoryId;
   String? _imagePath;
@@ -58,6 +67,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     _nameController.dispose();
     _priceController.dispose();
     _descriptionController.dispose();
+    _offer.dispose();
     super.dispose();
   }
 
@@ -67,6 +77,18 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     _descriptionController.text = product.description;
     _categoryId = product.category?.id;
     _isAvailable = product.isActive;
+    _offer.fillFrom(product.offer);
+  }
+
+  Future<void> _deleteOffer() async {
+    final bool confirmed = await showConfirmDialog(
+      context,
+      icon: Icons.delete_outline_rounded,
+      title: Strings.deleteOfferConfirmTitle,
+      message: Strings.deleteOfferConfirmMessage,
+      confirmLabel: Strings.deleteOffer,
+    );
+    if (confirmed && mounted) context.read<ProductFormCubit>().deleteOffer();
   }
 
   String? _required(String? value) =>
@@ -99,6 +121,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         imagePath: _imagePath,
       ),
       isAvailable: _isAvailable,
+      offer: _offer.draft,
     );
   }
 
@@ -121,6 +144,26 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         showBrandSnackBar(context, Strings.noChangesToSave);
       case ProductFormSaveFailure(:final message):
         showBrandSnackBar(context, message, isError: true);
+      case ProductFormOfferInvalid(:final error):
+        showBrandSnackBar(context, error.message, isError: true);
+      case ProductFormOfferFailure(:final product, :final message):
+        // The photo is uploaded; another save must not send it again.
+        setState(() {
+          _partlySaved = product;
+          _imagePath = null;
+        });
+        showBrandSnackBar(
+          context,
+          '${Strings.offerSaveFailed} $message',
+          isError: true,
+          duration: const Duration(seconds: 5),
+        );
+      case ProductFormOfferDeleted(:final product):
+        setState(() {
+          _partlySaved = product;
+          _offer.fillFrom(null);
+        });
+        showBrandSnackBar(context, Strings.offerDeleted);
       case ProductFormEditing() ||
           ProductFormLoading() ||
           ProductFormLoadFailure() ||
@@ -129,9 +172,15 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     }
   }
 
-  /// Only loading → ready → failure changes the layout; save attempts don't.
+  /// Only loading → ready → failure changes the layout; save attempts don't,
+  /// unless they left a newly saved product (and its photo) to show.
   static bool _phaseChanged(ProductFormState previous, ProductFormState next) =>
-      !(previous is ProductFormReady && next is ProductFormReady);
+      !(previous is ProductFormReady && next is ProductFormReady) ||
+      next is ProductFormOfferFailure;
+
+  void _onPop(bool didPop, Object? _) {
+    if (!didPop) context.pop<Product>(_partlySaved);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -141,43 +190,47 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     final String currency = context.currency;
     return BlocListener<ProductFormCubit, ProductFormState>(
       listener: _onStateChanged,
-      child: Scaffold(
-        backgroundColor: colors.background,
-        appBar: AppBar(
+      child: PopScope<Object?>(
+        canPop: _partlySaved == null,
+        onPopInvokedWithResult: _onPop,
+        child: Scaffold(
           backgroundColor: colors.background,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          automaticallyImplyLeading: false,
-          leading: const Padding(
-            padding: EdgeInsetsDirectional.only(start: 16),
-            child: BrandBackButton(),
-          ),
-          title: Text(
-            _isEditing ? Strings.editProduct : Strings.addProductTitle,
-            style: TextStyle(
-              fontFamily: 'Cairo',
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              color: colors.textPrimary,
+          appBar: AppBar(
+            backgroundColor: colors.background,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            automaticallyImplyLeading: false,
+            leading: const Padding(
+              padding: EdgeInsetsDirectional.only(start: 16),
+              child: BrandBackButton(),
+            ),
+            title: Text(
+              _isEditing ? Strings.editProduct : Strings.addProductTitle,
+              style: TextStyle(
+                fontFamily: 'Cairo',
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: colors.textPrimary,
+              ),
             ),
           ),
-        ),
-        body: SafeArea(
-          child: BlocBuilder<ProductFormCubit, ProductFormState>(
-            buildWhen: _phaseChanged,
-            builder: (BuildContext context, ProductFormState state) =>
-                switch (state) {
-                  ProductFormLoading() => const SectionLoadingView(),
-                  ProductFormLoadFailure(:final message) => Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: RetryErrorView(
-                      message: message,
-                      onRetry: context.read<ProductFormCubit>().retry,
+          body: SafeArea(
+            child: BlocBuilder<ProductFormCubit, ProductFormState>(
+              buildWhen: _phaseChanged,
+              builder: (BuildContext context, ProductFormState state) =>
+                  switch (state) {
+                    ProductFormLoading() => const SectionLoadingView(),
+                    ProductFormLoadFailure(:final message) => Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: RetryErrorView(
+                        message: message,
+                        onRetry: context.read<ProductFormCubit>().retry,
+                      ),
                     ),
-                  ),
-                  ProductFormReady(:final metadata, :final product) =>
-                    _buildForm(metadata, product, currency),
-                },
+                    ProductFormReady(:final metadata, :final product) =>
+                      _buildForm(metadata, product, currency),
+                  },
+            ),
           ),
         ),
       ),
@@ -257,6 +310,12 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               label: _isAvailable ? Strings.available : Strings.unavailable,
               value: _isAvailable,
               onChanged: (bool value) => setState(() => _isAvailable = value),
+            ),
+            const SizedBox(height: 16),
+            OfferSection(
+              fields: _offer,
+              currency: currency,
+              onDelete: _deleteOffer,
             ),
             const SizedBox(height: 28),
             BlocSelector<ProductFormCubit, ProductFormState, bool>(

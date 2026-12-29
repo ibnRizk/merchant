@@ -57,6 +57,9 @@ abstract class ApiEndpoints {
   static String catalogItemStatus(int id) => '$catalogItems/$id/status';
   static String catalogItemOptions(int id) => '$catalogItems/$id/options';
 
+  /// `PUT` adds or replaces the item's offer, `DELETE` removes it.
+  static String catalogItemOffer(int id) => '$catalogItems/$id/offer';
+
   // --- Wallet & analytics (approved) ---
   static const String wallet = '/vendor/wallet';
   static const String withdrawRequests = '/vendor/withdraw-requests';
@@ -93,4 +96,10 @@ abstract class ApiEndpoints {
 
   /// Only valid while the order is `assignment_failed`.
   static String retryDispatch(int id) => '/vendor/orders/$id/retry-dispatch';
+
+  /// The order's chat with the customer: `GET` reads, `POST` sends.
+  static String orderMessages(int orderId) =>
+      '/vendor/orders/$orderId/messages';
+  static String orderMessageImage(int orderId, int messageId) =>
+      '${orderMessages(orderId)}/$messageId/image';
 }

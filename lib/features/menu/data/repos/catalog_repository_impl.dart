@@ -5,6 +5,7 @@ import '../../../../core/error/guard_failure.dart';
 import '../../domain/entities/catalog_metadata.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/entities/product_options.dart';
+import '../../domain/params/offer_draft.dart';
 import '../../domain/params/product_params.dart';
 import '../../domain/repos/catalog_repository.dart';
 import '../datasources/catalog_remote_data_source.dart';
@@ -67,4 +68,12 @@ class CatalogRepositoryImpl implements CatalogRepository {
     await _remote.updateOptions(id, options);
     return options;
   });
+
+  @override
+  Future<Either<Failure, Product>> saveOffer(int id, OfferDraft offer) =>
+      guardFailure(() => _remote.saveOffer(id, offer));
+
+  @override
+  Future<Either<Failure, Product>> deleteOffer(int id) =>
+      guardFailure(() => _remote.deleteOffer(id));
 }

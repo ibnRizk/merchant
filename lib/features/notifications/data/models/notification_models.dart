@@ -64,6 +64,9 @@ class AppNotificationModel extends AppNotification {
   /// notification class names) are not a fixed list.
   static NotificationKind kindOf(String type) {
     final String t = type.toLowerCase();
+    if (t == NotificationPayload.orderMessageType) {
+      return NotificationKind.message;
+    }
     // First: a pharmacy event may also mention its order.
     if (t.contains('pharmacy')) return NotificationKind.pharmacy;
     // Before "order": its events don't mention one, but stay specific.

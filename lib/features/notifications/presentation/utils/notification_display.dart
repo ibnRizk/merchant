@@ -10,6 +10,7 @@ extension NotificationKindDisplay on NotificationKind {
   IconData get icon => switch (this) {
     NotificationKind.newOrder => Icons.shopping_bag_rounded,
     NotificationKind.orderUpdate => Icons.receipt_long_rounded,
+    NotificationKind.message => Icons.chat_bubble_rounded,
     NotificationKind.delivery => Icons.delivery_dining_rounded,
     NotificationKind.wallet => Icons.account_balance_wallet_rounded,
     NotificationKind.pharmacy => Icons.local_pharmacy_rounded,
@@ -21,6 +22,7 @@ extension NotificationKindDisplay on NotificationKind {
   String get label => switch (this) {
     NotificationKind.newOrder => Strings.notificationKindNewOrder,
     NotificationKind.orderUpdate => Strings.notificationKindOrderUpdate,
+    NotificationKind.message => Strings.notificationKindMessage,
     NotificationKind.delivery => Strings.notificationKindDelivery,
     NotificationKind.wallet => Strings.notificationKindWallet,
     NotificationKind.pharmacy => Strings.notificationKindPharmacy,
@@ -30,7 +32,8 @@ extension NotificationKindDisplay on NotificationKind {
 
   /// Icon tile colors: (background, foreground).
   (Color, Color) tileColors(AppColors colors) => switch (this) {
-    NotificationKind.newOrder => (colors.primaryLight, colors.primary),
+    NotificationKind.newOrder ||
+    NotificationKind.message => (colors.primaryLight, colors.primary),
     NotificationKind.orderUpdate => (
       colors.info.withValues(alpha: 0.12),
       colors.info,
@@ -53,6 +56,7 @@ extension NotificationTargetDisplay on PushTarget {
   /// The tile's call to action; `null` when tapping opens nothing.
   String? get linkLabel => switch (this) {
     OrderPushTarget() => Strings.notificationViewOrder,
+    OrderChatPushTarget() => Strings.notificationViewChat,
     PharmacyRequestPushTarget() => Strings.notificationViewPharmacyRequest,
     StoreRequestPushTarget() => Strings.notificationViewStoreRequest,
     InboxPushTarget() => null,

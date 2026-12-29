@@ -1413,4 +1413,122 @@ abstract class Strings {
       'notification_view_store_request';
   static String get notificationViewStoreRequest =>
       _notificationViewStoreRequest.tr;
+
+  static const String _chatWithCustomer = 'chat_with_customer';
+  static String get chatWithCustomer => _chatWithCustomer.tr;
+
+  static const String _chatClosed = 'chat_closed';
+  static String get chatClosed => _chatClosed.tr;
+
+  static const String _chatEmpty = 'chat_empty';
+  static String get chatEmpty => _chatEmpty.tr;
+
+  static const String _chatMessageHint = 'chat_message_hint';
+  static String get chatMessageHint => _chatMessageHint.tr;
+
+  static const String _chatSend = 'chat_send';
+  static String get chatSend => _chatSend.tr;
+
+  static const String _chatAttachPhoto = 'chat_attach_photo';
+  static String get chatAttachPhoto => _chatAttachPhoto.tr;
+
+  static const String _chatRemovePhoto = 'chat_remove_photo';
+  static String get chatRemovePhoto => _chatRemovePhoto.tr;
+
+  static const String _chatPhoto = 'chat_photo';
+  static String get chatPhoto => _chatPhoto.tr;
+
+  static const String _takePhoto = 'take_photo';
+  static String get takePhoto => _takePhoto.tr;
+
+  static const String _chooseFromGallery = 'choose_from_gallery';
+  static String get chooseFromGallery => _chooseFromGallery.tr;
+
+  static const String _chatRateLimited = 'chat_rate_limited';
+  static String get chatRateLimited => _chatRateLimited.tr;
+
+  static const String _chatImageTooLarge = 'chat_image_too_large';
+  static String get chatImageTooLarge => _chatImageTooLarge.tr;
+
+  static const String _notificationKindMessage = 'notification_kind_message';
+  static String get notificationKindMessage => _notificationKindMessage.tr;
+
+  static const String _notificationViewChat = 'notification_view_chat';
+  static String get notificationViewChat => _notificationViewChat.tr;
+
+  static const String _offer = 'offer';
+  static String get offer => _offer.tr;
+
+  static const String _offerHint = 'offer_hint';
+  static String get offerHint => _offerHint.tr;
+
+  static const String _addOffer = 'add_offer';
+  static String get addOffer => _addOffer.tr;
+
+  static const String _deleteOffer = 'delete_offer';
+  static String get deleteOffer => _deleteOffer.tr;
+
+  static const String _deleteOfferConfirmTitle = 'delete_offer_confirm_title';
+  static String get deleteOfferConfirmTitle => _deleteOfferConfirmTitle.tr;
+
+  static const String _deleteOfferConfirmMessage =
+      'delete_offer_confirm_message';
+  static String get deleteOfferConfirmMessage => _deleteOfferConfirmMessage.tr;
+
+  static const String _offerDeleted = 'offer_deleted';
+  static String get offerDeleted => _offerDeleted.tr;
+
+  static const String _offerDiscount = 'offer_discount';
+  static String get offerDiscount => _offerDiscount.tr;
+
+  static const String _offerDiscountType = 'offer_discount_type';
+  static String get offerDiscountType => _offerDiscountType.tr;
+
+  static const String _offerTypePercent = 'offer_type_percent';
+  static String get offerTypePercent => _offerTypePercent.tr;
+
+  static const String _offerTypeAmount = 'offer_type_amount';
+  static String get offerTypeAmount => _offerTypeAmount.tr;
+
+  static const String _offerStartsAt = 'offer_starts_at';
+  static String get offerStartsAt => _offerStartsAt.tr;
+
+  static const String _offerEndsAt = 'offer_ends_at';
+  static String get offerEndsAt => _offerEndsAt.tr;
+
+  static const String _offerStartsNow = 'offer_starts_now';
+  static String get offerStartsNow => _offerStartsNow.tr;
+
+  static const String _offerNoEnd = 'offer_no_end';
+  static String get offerNoEnd => _offerNoEnd.tr;
+
+  static const String _offerClearDate = 'offer_clear_date';
+  static String get offerClearDate => _offerClearDate.tr;
+
+  static const String _offerActive = 'offer_active';
+  static String get offerActive => _offerActive.tr;
+
+  static const String _offerScheduled = 'offer_scheduled';
+  static String get offerScheduled => _offerScheduled.tr;
+
+  static const String _offerExpired = 'offer_expired';
+  static String get offerExpired => _offerExpired.tr;
+
+  static const String _offerInvalidDiscount = 'offer_invalid_discount';
+  static String get offerInvalidDiscount => _offerInvalidDiscount.tr;
+
+  static const String _offerPercentTooHigh = 'offer_percent_too_high';
+  static String get offerPercentTooHigh => _offerPercentTooHigh.tr;
+
+  static const String _offerAmountTooHigh = 'offer_amount_too_high';
+  static String get offerAmountTooHigh => _offerAmountTooHigh.tr;
+
+  static const String _offerEndBeforeStart = 'offer_end_before_start';
+  static String get offerEndBeforeStart => _offerEndBeforeStart.tr;
+
+  static const String _offerEndInPast = 'offer_end_in_past';
+  static String get offerEndInPast => _offerEndInPast.tr;
+
+  static const String _offerSaveFailed = 'offer_save_failed';
+  static String get offerSaveFailed => _offerSaveFailed.tr;
 }

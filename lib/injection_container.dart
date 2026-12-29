@@ -23,6 +23,7 @@ import 'features/hours/hours_injection.dart';
 import 'features/launch/launch_injection.dart';
 import 'features/menu/menu_injection.dart';
 import 'features/notifications/notifications_injection.dart';
+import 'features/order_chat/order_chat_injection.dart';
 import 'features/orders/orders_injection.dart';
 import 'features/pharmacy/pharmacy_injection.dart';
 import 'features/profile/profile_injection.dart';
@@ -67,6 +68,7 @@ abstract class ServiceLocator {
     await initProfileFeatureInjection();
     await initMenuFeatureInjection();
     await initOrdersFeatureInjection();
+    await initOrderChatFeatureInjection();
     await initHoursFeatureInjection();
     await initLaunchFeatureInjection();
     await initWalletFeatureInjection();

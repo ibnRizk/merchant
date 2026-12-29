@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart'
     show LatLng;
 import 'package:ssm_merchant/features/notifications/presentation/pages/notifications_screen.dart';
+import 'package:ssm_merchant/features/order_chat/presentation/pages/order_chat_screen.dart';
 
 import '../../core/services/location/device_location_service.dart';
 import '../../core/services/maps/maps_availability.dart';
@@ -37,6 +38,8 @@ import '../../features/menu/presentation/pages/product_options_screen.dart';
 import '../../features/notifications/presentation/cubit/live_updates/live_updates_cubit.dart';
 import '../../features/notifications/presentation/cubit/notifications/notifications_cubit.dart';
 import '../../features/notifications/presentation/cubit/unread_count/unread_count_cubit.dart';
+import '../../features/order_chat/presentation/cubit/chat_unread/chat_unread_cubit.dart';
+import '../../features/order_chat/presentation/cubit/order_chat/order_chat_cubit.dart';
 import '../../features/orders/presentation/cubit/current_orders/current_orders_cubit.dart';
 import '../../features/orders/presentation/cubit/order_details/order_details_cubit.dart';
 import '../../features/orders/presentation/cubit/orders_history/orders_history_cubit.dart';
@@ -70,6 +73,7 @@ abstract class AppRoutes {
   static const String newOrders = '/orders/new';
   static const String activeOrders = '/orders/active';
   static const String orderDetails = '/orders/:id';
+  static const String orderChat = '/orders/:id/chat';
   static const String forgotPassword = '/forgot-password';
   static const String register = '/register';
   static const String locationPicker = '/register/location';
@@ -96,6 +100,7 @@ abstract class AppRoutes {
   static const String newOrdersName = 'newOrders';
   static const String activeOrdersName = 'activeOrders';
   static const String orderDetailsName = 'orderDetails';
+  static const String orderChatName = 'orderChat';
   static const String forgotPasswordName = 'forgotPassword';
   static const String registerName = 'register';
   static const String locationPickerName = 'locationPicker';
@@ -214,13 +219,17 @@ abstract class AppRoutes {
             // reads it, so other store types never call the endpoint.
             BlocProvider<PharmacyRequestsCubit>(
               create: (_) =>
-                  ServiceLocator.instance<PharmacyRequestsCubit>(),
+                  ServiceLocator.instance<
+                    PharmacyRequestsCubit
+                  >(),
             ),
             // The home customer-requests card's counts. Lazy, like the
             // pharmacy one: only a store that orders by request reads it.
             BlocProvider<StoreRequestsCubit>(
               create: (_) =>
-                  ServiceLocator.instance<StoreRequestsCubit>(),
+                  ServiceLocator.instance<
+                    StoreRequestsCubit
+                  >(),
             ),
             // The session's push token and realtime socket. Closing it (the
             // session leaving home) disconnects the socket.
@@ -280,11 +289,66 @@ abstract class AppRoutes {
               body: Center(child: Text('Order not found')),
             );
           }
-          return BlocProvider<OrderDetailsCubit>(
-            create: (_) =>
-                ServiceLocator.instance<OrderDetailsCubit>()
-                  ..load(id),
+          return MultiBlocProvider(
+            providers:
+                <
+                  BlocProvider<
+                    StateStreamableSource<Object?>
+                  >
+                >[
+                  BlocProvider<OrderDetailsCubit>(
+                    create: (_) =>
+                        ServiceLocator.instance<
+                            OrderDetailsCubit
+                          >()
+                          ..load(id),
+                  ),
+                  BlocProvider<ChatUnreadCubit>(
+                    create: (_) =>
+                        ServiceLocator.instance<
+                            ChatUnreadCubit
+                          >(param1: id)
+                          ..refresh(),
+                  ),
+                ],
             child: const OrderDetailsScreen(),
+          );
+        },
+      ),
+      GoRoute(
+        path: orderChat,
+        name: orderChatName,
+        builder: (_, GoRouterState state) {
+          final int? id = int.tryParse(
+            state.pathParameters['id'] ?? '',
+          );
+          if (id == null) {
+            return const Scaffold(
+              body: Center(child: Text('Order not found')),
+            );
+          }
+          return MultiBlocProvider(
+            providers:
+                <
+                  BlocProvider<
+                    StateStreamableSource<Object?>
+                  >
+                >[
+                  BlocProvider<OrderChatCubit>(
+                    create: (_) =>
+                        ServiceLocator.instance<
+                            OrderChatCubit
+                          >()
+                          ..load(id),
+                  ),
+                  BlocProvider<ChatUnreadCubit>(
+                    create: (_) =>
+                        ServiceLocator.instance<
+                          ChatUnreadCubit
+                        >(param1: id),
+                  ),
+                ],
+            child: OrderChatScreen(orderId: id),
           );
         },
       ),
@@ -332,9 +396,13 @@ abstract class AppRoutes {
             LocationPickerScreen(
               initialLocation: state.extra as LatLng?,
               locationService:
-                  ServiceLocator.instance<DeviceLocationService>(),
+                  ServiceLocator.instance<
+                    DeviceLocationService
+                  >(),
               mapsAvailability:
-                  ServiceLocator.instance<MapsAvailability>(),
+                  ServiceLocator.instance<
+                    MapsAvailability
+                  >(),
             ),
       ),
       GoRoute(
@@ -435,25 +503,34 @@ abstract class AppRoutes {
       GoRoute(
         path: storeRequests,
         name: storeRequestsName,
-        builder: (_, __) => BlocProvider<StoreRequestsCubit>(
-          create: (_) =>
-              ServiceLocator.instance<StoreRequestsCubit>()..load(),
-          child: const StoreRequestsScreen(),
-        ),
+        builder: (_, __) =>
+            BlocProvider<StoreRequestsCubit>(
+              create: (_) =>
+                  ServiceLocator.instance<
+                      StoreRequestsCubit
+                    >()
+                    ..load(),
+              child: const StoreRequestsScreen(),
+            ),
       ),
       GoRoute(
         path: storeRequest,
         name: storeRequestName,
         builder: (_, GoRouterState state) {
-          final int? id = int.tryParse(state.pathParameters['id'] ?? '');
+          final int? id = int.tryParse(
+            state.pathParameters['id'] ?? '',
+          );
           if (id == null) {
             return const Scaffold(
-              body: Center(child: Text('Request not found')),
+              body: Center(
+                child: Text('Request not found'),
+              ),
             );
           }
           return BlocProvider<StoreRequestCubit>(
             create: (_) =>
-                ServiceLocator.instance<StoreRequestCubit>()..load(id),
+                ServiceLocator.instance<StoreRequestCubit>()
+                  ..load(id),
             child: StoreRequestScreen(requestId: id),
           );
         },

@@ -21,6 +21,7 @@ sealed class PushTarget {
   ///   request screen links to the order it became);
   /// * an accepted pharmacy quote opens the order it became, when known;
   /// * any other pharmacy notification opens its request;
+  /// * a chat message opens its order's chat;
   /// * an order id opens that order (the merchant tapped to act on it);
   /// * anything else opens the inbox, where the full message is.
   factory PushTarget.resolve({
@@ -41,7 +42,11 @@ sealed class PushTarget {
         return PharmacyRequestPushTarget(pharmacyRequestId);
       }
     }
-    if (orderId != null) return OrderPushTarget(orderId);
+    if (orderId != null) {
+      return event == NotificationPayload.orderMessageType
+          ? OrderChatPushTarget(orderId)
+          : OrderPushTarget(orderId);
+    }
     return const InboxPushTarget();
   }
 }
@@ -57,6 +62,23 @@ final class OrderPushTarget extends PushTarget {
 
   @override
   int get hashCode => orderId.hashCode;
+}
+
+/// The chat with the customer inside an order.
+final class OrderChatPushTarget extends PushTarget {
+  final int orderId;
+
+  const OrderChatPushTarget(this.orderId);
+
+  @override
+  bool operator ==(Object other) =>
+      other is OrderChatPushTarget && other.orderId == orderId;
+
+  @override
+  int get hashCode => Object.hash(OrderChatPushTarget, orderId);
+
+  @override
+  String toString() => 'OrderChatPushTarget($orderId)';
 }
 
 final class PharmacyRequestPushTarget extends PushTarget {

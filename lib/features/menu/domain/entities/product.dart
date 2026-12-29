@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'catalog_metadata.dart';
+import 'product_offer.dart';
 import 'product_options.dart';
 
 /// A product in the merchant's catalog.
@@ -18,6 +19,9 @@ class Product extends Equatable {
   /// Variations and add-ons; empty when the product has none.
   final ProductOptions options;
 
+  /// Active, scheduled or ended; `null` when it has none.
+  final ProductOffer? offer;
+
   const Product({
     required this.id,
     required this.name,
@@ -27,6 +31,7 @@ class Product extends Equatable {
     this.imageUrl,
     this.category,
     this.options = ProductOptions.none,
+    this.offer,
   });
 
   Product copyWith({bool? isActive}) => Product(
@@ -38,6 +43,7 @@ class Product extends Equatable {
     imageUrl: imageUrl,
     category: category,
     options: options,
+    offer: offer,
   );
 
   @override
@@ -50,6 +56,7 @@ class Product extends Equatable {
     isActive,
     category,
     options,
+    offer,
   ];
 }
 

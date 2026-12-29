@@ -5,8 +5,11 @@ import '../../../../core/utils/price_format.dart';
 import '../../../../core/utils/values/app_colors.dart';
 import '../../../../core/utils/values/strings.dart';
 import '../../../../core/widgets/brand_toggle.dart';
+import '../../../../core/widgets/status_pill.dart';
 import '../../../app_config/presentation/cubit/app_config_cubit.dart';
 import '../../domain/entities/product.dart';
+import '../../domain/entities/product_offer.dart';
+import '../utils/offer_display.dart';
 
 /// One row in the menu list: photo, name/category/price, the availability
 /// switch and a kebab menu. Tapping the card opens the product for editing.
@@ -89,6 +92,13 @@ class ProductCard extends StatelessWidget {
                           color: colors.primary,
                         ),
                       ),
+                      if (product.offer case ProductOffer(
+                        :final OfferStatus status,
+                      ))
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: _OfferPill(status: status),
+                        ),
                     ],
                   ),
                 ),
@@ -112,6 +122,22 @@ class ProductCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _OfferPill extends StatelessWidget {
+  const _OfferPill({required this.status});
+
+  final OfferStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final (Color background, Color text) = status.pillColors(context.colors);
+    return StatusPill(
+      label: status.label,
+      background: background,
+      textColor: text,
     );
   }
 }

@@ -64,6 +64,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           AppRoutes.orderDetailsName,
           pathParameters: <String, String>{'id': '$orderId'},
         );
+      case OrderChatPushTarget(:final int orderId):
+        context.pushNamed(
+          AppRoutes.orderChatName,
+          pathParameters: <String, String>{'id': '$orderId'},
+        );
       case PharmacyRequestPushTarget(:final int requestId):
         context.pushNamed(
           AppRoutes.pharmacyRequestName,

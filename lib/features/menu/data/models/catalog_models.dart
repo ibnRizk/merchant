@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../domain/entities/catalog_metadata.dart';
 import '../../domain/entities/product.dart';
+import '../../domain/entities/product_offer.dart';
 import '../../domain/entities/product_options.dart';
 
 class CatalogOptionModel extends CatalogOption {
@@ -33,6 +34,7 @@ class ProductModel extends Product {
     super.imageUrl,
     super.category,
     super.options,
+    super.offer,
   });
 
   factory ProductModel.fromJson(Map<String, dynamic> json) {
@@ -49,8 +51,29 @@ class ProductModel extends Product {
           ? CatalogOptionModel.fromJson(category)
           : null,
       options: parseProductOptions(json),
+      offer: parseProductOffer(json['offer_settings']),
     );
   }
+}
+
+/// Reads `offer_settings`: `null` when the product has no offer.
+ProductOffer? parseProductOffer(dynamic json) {
+  if (json is! Map) return null;
+  return ProductOffer(
+    discount: double.tryParse('${json['discount']}') ?? 0,
+    type: _text(json['discount_type']) == OfferDiscountType.amount.code
+        ? OfferDiscountType.amount
+        : OfferDiscountType.percent,
+
+    startsAt: DateTime.tryParse(_text(json['starts_at']))?.toLocal(),
+    endsAt: DateTime.tryParse(_text(json['ends_at']))?.toLocal(),
+    status: switch (_text(json['status'])) {
+      'active' => OfferStatus.active,
+      'scheduled' => OfferStatus.scheduled,
+      'expired' => OfferStatus.expired,
+      _ => null,
+    },
+  );
 }
 
 /// Reads `variations`, `choice_options` and `add_ons` off a catalog item.

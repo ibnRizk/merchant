@@ -3,6 +3,7 @@ import 'package:ssm_merchant/core/error/failures.dart';
 import 'package:ssm_merchant/features/menu/domain/entities/catalog_metadata.dart';
 import 'package:ssm_merchant/features/menu/domain/entities/product.dart';
 import 'package:ssm_merchant/features/menu/domain/entities/product_options.dart';
+import 'package:ssm_merchant/features/menu/domain/params/offer_draft.dart';
 import 'package:ssm_merchant/features/menu/domain/params/product_params.dart';
 import 'package:ssm_merchant/features/menu/domain/repos/catalog_repository.dart';
 
@@ -38,6 +39,10 @@ class FakeCatalogRepository implements CatalogRepository {
   Either<Failure, Unit> statusResult = const Right(unit);
   Either<Failure, Unit> optionsResult = const Right(unit);
   final List<({int id, ProductOptions options})> optionUpdates = [];
+  Either<Failure, Product> offerResult = Right(product(1));
+  Either<Failure, Product> deleteOfferResult = Right(product(1));
+  final List<({int id, OfferDraft offer})> offerSaves = [];
+  final List<int> offerDeletes = <int>[];
 
   /// Default: one page holding products 1–3.
   Future<Either<Failure, ProductPage>> Function(int page, String search)
@@ -103,5 +108,17 @@ class FakeCatalogRepository implements CatalogRepository {
   ) async {
     optionUpdates.add((id: id, options: options));
     return optionsResult.map((_) => options);
+  }
+
+  @override
+  Future<Either<Failure, Product>> saveOffer(int id, OfferDraft offer) async {
+    offerSaves.add((id: id, offer: offer));
+    return offerResult;
+  }
+
+  @override
+  Future<Either<Failure, Product>> deleteOffer(int id) async {
+    offerDeletes.add(id);
+    return deleteOfferResult;
   }
 }

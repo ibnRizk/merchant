@@ -2,6 +2,7 @@ import '../../../../core/api/api_endpoints.dart';
 import '../../../../core/api/dio_consumer.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../domain/entities/product_options.dart';
+import '../../domain/params/offer_draft.dart';
 import '../../domain/params/product_params.dart';
 import '../models/catalog_models.dart';
 import '../models/catalog_requests.dart';
@@ -29,6 +30,10 @@ abstract class CatalogRemoteDataSource {
 
   /// Replaces the product's variations and add-ons.
   Future<void> updateOptions(int id, ProductOptions options);
+
+  Future<ProductModel> saveOffer(int id, OfferDraft offer);
+
+  Future<ProductModel> deleteOffer(int id);
 }
 
 class CatalogRemoteDataSourceImpl implements CatalogRemoteDataSource {
@@ -98,6 +103,18 @@ class CatalogRemoteDataSourceImpl implements CatalogRemoteDataSource {
     ApiEndpoints.catalogItemOptions(id),
     body: options.toJson(),
   );
+
+  @override
+  Future<ProductModel> saveOffer(int id, OfferDraft offer) async => _productOf(
+    await _client.put(
+      ApiEndpoints.catalogItemOffer(id),
+      body: offer.toJson(),
+    ),
+  );
+
+  @override
+  Future<ProductModel> deleteOffer(int id) async =>
+      _productOf(await _client.delete(ApiEndpoints.catalogItemOffer(id)));
 
   /// Writes answer `{message, item}`; reads may return the item itself.
   ProductModel _productOf(dynamic response) {

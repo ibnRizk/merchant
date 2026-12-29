@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 
+import '../../../../core/utils/json_values.dart';
 import '../../domain/entities/product_options.dart';
+import '../../domain/params/offer_draft.dart';
 import '../../domain/params/product_params.dart';
 
 /// Maps domain params to the multipart bodies the catalog API expects. Kept
@@ -26,6 +28,27 @@ extension ProductUpdateRequest on ProductUpdate {
     if (categoryId != null) 'category_id': categoryId.toString(),
     if (imagePath != null) 'image': await MultipartFile.fromFile(imagePath!),
   });
+}
+
+extension OfferDraftRequest on OfferDraft {
+  /// A missing `starts_at` starts the offer now; a missing `ends_at` leaves
+  /// it open-ended.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'discount': discount,
+    'discount_type': type.code,
+    if (startsAt != null) 'starts_at': _apiTime(startsAt!),
+    if (endsAt != null) 'ends_at': _apiTime(endsAt!),
+  };
+
+  /// `2026-12-31 23:59:00`. The format carries no offset and the server
+  /// reads it as UTC (it answers with the same clock time at `+00:00`), so
+  /// the merchant's local time is converted first.
+  static String _apiTime(DateTime time) {
+    final DateTime utc = time.toUtc();
+    String two(int value) => value.toString().padLeft(2, '0');
+    return '${jsonDate(utc)} '
+        '${two(utc.hour)}:${two(utc.minute)}:${two(utc.second)}';
+  }
 }
 
 extension ProductOptionsRequest on ProductOptions {

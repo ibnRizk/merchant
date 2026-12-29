@@ -6,6 +6,9 @@ import '../../../../core/services/push/push_target.dart';
 enum NotificationKind {
   newOrder,
   orderUpdate,
+
+  /// `ssm.order.message`: the customer wrote in an order's chat.
+  message,
   delivery,
   wallet,
 

@@ -1,5 +1,6 @@
 import '../../../domain/entities/catalog_metadata.dart';
 import '../../../domain/entities/product.dart';
+import '../../../domain/params/offer_draft.dart';
 
 sealed class ProductFormState {
   const ProductFormState();
@@ -44,6 +45,30 @@ final class ProductFormSaveFailure extends ProductFormReady {
   final String message;
 
   const ProductFormSaveFailure(super.metadata, super.product, this.message);
+}
+
+/// The offer can't be saved as entered; nothing was sent.
+final class ProductFormOfferInvalid extends ProductFormReady {
+  final OfferError error;
+
+  const ProductFormOfferInvalid(super.metadata, super.product, this.error);
+}
+
+/// The details were saved but the offer was refused. [product] is the saved
+/// one, so the next save only retries what is left.
+final class ProductFormOfferFailure extends ProductFormReady {
+  final String message;
+
+  const ProductFormOfferFailure(
+    super.metadata,
+    Product super.product,
+    this.message,
+  );
+}
+
+/// The offer was removed; the form stays open. [product] has none now.
+final class ProductFormOfferDeleted extends ProductFormReady {
+  const ProductFormOfferDeleted(super.metadata, Product super.product);
 }
 
 /// [saved] is the product as the server now has it. [statusUpdateFailed]

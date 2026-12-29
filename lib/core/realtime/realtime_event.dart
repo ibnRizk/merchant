@@ -12,6 +12,9 @@ enum RealtimeEventType {
   dispatchAssignmentFailed('ssm.dispatch.assignment_failed'),
   notificationCreated('ssm.notification.created'),
 
+  /// A new chat message: `{message: {id, order_id, ...}}`.
+  orderMessageCreated('ssm.order.message.created'),
+
   /// Not sent by the server: raised after the socket reconnects, since any
   /// event in between was missed. Everything should refresh.
   resync(null);
@@ -57,10 +60,15 @@ class RealtimeEvent {
   static RealtimeEvent? fromWire(String name, Map<String, dynamic>? data) {
     final String bare = name.startsWith('.') ? name.substring(1) : name;
     final NotificationPayload payload = NotificationPayload(data);
+    final dynamic message = data?['message'];
     RealtimeEvent build(RealtimeEventType type, {String? fallbackType}) =>
         RealtimeEvent(
           type,
-          orderId: payload.orderId,
+          orderId:
+              payload.orderId ??
+              (message is Map<String, dynamic>
+                  ? NotificationPayload(message).orderId
+                  : null),
           notificationType: payload.type.isNotEmpty
               ? payload.type
               : fallbackType ?? '',
@@ -83,8 +91,11 @@ class RealtimeEvent {
 
   /// Orders, the dashboard counts and history may have changed. An accepted
   /// quote arrives as a notification but creates an order.
-  bool get affectsOrders =>
-      type != RealtimeEventType.notificationCreated || _isAcceptedQuote;
+  bool get affectsOrders => switch (type) {
+    RealtimeEventType.notificationCreated => _isAcceptedQuote,
+    RealtimeEventType.orderMessageCreated => false,
+    _ => true,
+  };
 
   /// The inbox and its unread count may have changed. Order events usually
   /// come with a notification, but that one has its own event; a resync
@@ -97,6 +108,13 @@ class RealtimeEvent {
   /// id count as "maybe", so a screen never misses its update.
   bool concernsOrder(int id) =>
       affectsOrders && (orderId == null || orderId == id);
+
+  /// True when the chat of order [id] may have changed: a new message, or
+  /// the order moved on, which opens or closes the chat.
+  bool concernsOrderChat(int id) =>
+      concernsOrder(id) ||
+      (type == RealtimeEventType.orderMessageCreated &&
+          (orderId == null || orderId == id));
 
   /// Pharmacy requests may have changed. No `ssm.pharmacy.*` socket event
   /// exists: the customer's answer to a quote arrives as a notification

@@ -4,6 +4,7 @@ import '../../../../core/error/failures.dart';
 import '../entities/catalog_metadata.dart';
 import '../entities/product.dart';
 import '../entities/product_options.dart';
+import '../params/offer_draft.dart';
 import '../params/product_params.dart';
 
 /// The merchant's catalog. Every route needs an approved account.
@@ -36,4 +37,9 @@ abstract class CatalogRepository {
     int id,
     ProductOptions options,
   );
+
+  /// Adds the product's offer or replaces it; returns the updated product.
+  Future<Either<Failure, Product>> saveOffer(int id, OfferDraft offer);
+
+  Future<Either<Failure, Product>> deleteOffer(int id);
 }

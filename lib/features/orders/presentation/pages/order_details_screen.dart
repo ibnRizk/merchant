@@ -14,6 +14,7 @@ import '../../../../core/widgets/status_pill.dart';
 import '../../../../core/widgets/status_views.dart';
 import '../../../../core/widgets/tip_banner.dart';
 import '../../../app_config/presentation/cubit/app_config_cubit.dart';
+import '../../../order_chat/presentation/widgets/order_chat_button.dart';
 import '../../domain/entities/merchant_order.dart';
 import '../../domain/entities/order_line.dart';
 import '../../domain/entities/order_status.dart';
@@ -215,6 +216,8 @@ class _OrderDetailsBody extends StatelessWidget {
               ),
           ],
         ),
+        const SizedBox(height: 12),
+        OrderChatButton(orderId: order.id),
         const SizedBox(height: 12),
         OrderDetailsSection(
           title: Strings.orderItems,

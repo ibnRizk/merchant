@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 
 import '../../config/env/app_env.dart';
 import '../../config/routes/push_tap_router.dart';
+import '../../core/services/push/active_chat.dart';
 import '../../core/services/push/push_notification_service.dart';
 import '../../injection_container.dart';
 import 'data/datasources/notifications_remote_data_source.dart';
@@ -72,11 +73,18 @@ Future<void> initNotificationsFeatureInjection() async {
   ServiceLocator.instance
     // Resolved in main() after Firebase.initializeApp, so `apps` is final.
     ..registerLazySingleton<PushNotificationService>(
-      () => PushNotificationService(firebaseReady: Firebase.apps.isNotEmpty),
+      () => PushNotificationService(
+        firebaseReady: Firebase.apps.isNotEmpty,
+        activeChat: ServiceLocator.instance(),
+      ),
     )
     ..registerLazySingleton<PushTapRouter>(
-      () => PushTapRouter(push: ServiceLocator.instance()),
-    );
+      () => PushTapRouter(
+        push: ServiceLocator.instance(),
+        activeChat: ServiceLocator.instance(),
+      ),
+    )
+    ..registerLazySingleton<ActiveChat>(ActiveChat.new);
 }
 
 RealtimeConfig get _realtimeConfig => RealtimeConfig(

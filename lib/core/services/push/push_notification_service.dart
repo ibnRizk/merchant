@@ -9,6 +9,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import '../../utils/log_utils.dart';
 import '../../utils/notification_payload.dart';
 import '../../utils/values/app_colors.dart';
+import 'active_chat.dart';
 import 'push_target.dart';
 
 /// The device side of push notifications, as the data layer needs it.
@@ -57,6 +58,7 @@ class PushNotificationService implements PushTokenProvider {
 
   final bool _firebaseReady;
   final FlutterLocalNotificationsPlugin _local;
+  final ActiveChat? _activeChat;
   final StreamController<PushTarget> _taps =
       StreamController<PushTarget>.broadcast();
   PushTarget? _launchTarget;
@@ -65,7 +67,9 @@ class PushNotificationService implements PushTokenProvider {
   PushNotificationService({
     required bool firebaseReady,
     FlutterLocalNotificationsPlugin? localNotifications,
+    ActiveChat? activeChat,
   }) : _firebaseReady = firebaseReady,
+       _activeChat = activeChat,
        _local = localNotifications ?? FlutterLocalNotificationsPlugin();
 
   /// Call once in `main()` before anything touches FCM. Returns false (and
@@ -122,7 +126,7 @@ class PushNotificationService implements PushTokenProvider {
         badge: true,
         sound: false,
       );
-      FirebaseMessaging.onMessage.listen(_show);
+      FirebaseMessaging.onMessage.listen(_showInForeground);
       FirebaseMessaging.onMessageOpenedApp.listen(
         (RemoteMessage message) => _taps.add(PushTarget.fromData(message.data)),
       );
@@ -213,12 +217,12 @@ class PushNotificationService implements PushTokenProvider {
     if (title.isNotEmpty || body.isNotEmpty) return (title: title, body: body);
     if (message.data.isEmpty) return null;
     final NotificationPayload payload = NotificationPayload(message.data);
-    final int? requestId = payload.storeRequestId;
-    final String? line = _storeRequestLine(payload.type);
+    final int? id = payload.storeRequestId ?? payload.orderId;
+    final String? line = _eventLine(payload.type);
     if (line != null) {
       return (
         title: 'SSM Merchant',
-        body: requestId == null ? line : '$line · #$requestId',
+        body: id == null ? line : '$line · #$id',
       );
     }
     return (
@@ -227,9 +231,9 @@ class PushNotificationService implements PushTokenProvider {
     );
   }
 
-  /// The server sends store-request pushes as `data` only, so the app
-  /// writes their text.
-  static String? _storeRequestLine(String type) =>
+  /// The server sends store-request and chat pushes as `data` only, so the
+  /// app writes their text.
+  static String? _eventLine(String type) =>
       switch (type.trim().toLowerCase()) {
         'ssm.store_request.submitted' =>
           'طلب جديد يحتاج إلى تسعير · A new request needs pricing',
@@ -239,8 +243,18 @@ class PushNotificationService implements PushTokenProvider {
           'العميل رفض السعر · The customer declined your price',
         'ssm.store_request.cancelled' =>
           'العميل ألغى الطلب · The customer cancelled the request',
+        NotificationPayload.orderMessageType => 'رسالة جديدة · New message',
         _ => null,
       };
+
+  Future<void> _showInForeground(RemoteMessage message) async {
+    final PushTarget target = PushTarget.fromData(message.data);
+    if (target is OrderChatPushTarget &&
+        (_activeChat?.isShowing(target.orderId) ?? false)) {
+      return;
+    }
+    await _show(message);
+  }
 
   Future<void> _show(RemoteMessage message) async {
     final ({String title, String body})? text = displayTextOf(message);

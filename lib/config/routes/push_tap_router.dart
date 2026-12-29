@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../core/services/push/active_chat.dart';
 import '../../core/services/push/push_notification_service.dart';
 import '../../core/services/push/push_target.dart';
 import 'app_routes.dart';
@@ -12,11 +13,16 @@ import 'app_routes.dart';
 /// screen also has home to go back to.
 class PushTapRouter {
   final PushNotificationService _push;
+  final ActiveChat _activeChat;
   StreamSubscription<PushTarget>? _taps;
   PushTarget? _pending;
   bool _homeShown = false;
 
-  PushTapRouter({required PushNotificationService push}) : _push = push;
+  PushTapRouter({
+    required PushNotificationService push,
+    required ActiveChat activeChat,
+  }) : _push = push,
+       _activeChat = activeChat;
 
   /// Call once at app start.
   void attach() {
@@ -47,6 +53,14 @@ class PushTapRouter {
   }
 
   void _open(PushTarget target) => switch (target) {
+    // Already on screen, and it catches up by itself.
+    OrderChatPushTarget(:final int orderId)
+        when _activeChat.isShowing(orderId) =>
+      null,
+    OrderChatPushTarget(:final int orderId) => AppRoutes.router.pushNamed(
+      AppRoutes.orderChatName,
+      pathParameters: <String, String>{'id': '$orderId'},
+    ),
     OrderPushTarget(:final int orderId) => AppRoutes.router.pushNamed(
       AppRoutes.orderDetailsName,
       pathParameters: <String, String>{'id': '$orderId'},
